@@ -1,0 +1,47 @@
+name: galswipe
+description: "Swipe through your media. Keep what matters. Delete what doesn't."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.5
+
+dependencies:
+  confetti: ^0.8.0
+  flutter:
+    sdk: flutter
+  flutter_animate: ^4.5.2
+  video_player: ^2.11.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/fonts/OFL.txt
+    - assets/fonts/OFL-Bricolage.txt
+
+  fonts:
+    - family: Geist
+      fonts:
+        - asset: assets/fonts/Geist-400.otf
+          weight: 400
+        - asset: assets/fonts/Geist-500.otf
+          weight: 500
+        - asset: assets/fonts/Geist-600.otf
+          weight: 600
+        - asset: assets/fonts/Geist-700.otf
+          weight: 700
+    - family: Bricolage
+      fonts:
+        - asset: assets/fonts/Bricolage-600.ttf
+          weight: 600
+        - asset: assets/fonts/Bricolage-700.ttf
+          weight: 700
+        - asset: assets/fonts/Bricolage-800.ttf
+          weight: 800

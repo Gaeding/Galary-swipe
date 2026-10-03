@@ -1,0 +1,156 @@
+.download__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  column-gap: clamp(28px, 5vw, 72px);
+  row-gap: 16px;
+  align-items: start;
+}
+
+.download__head {
+  max-width: 34ch;
+}
+
+.download__lede {
+  margin-top: 14px;
+}
+
+.download__col {
+  min-width: 0;
+}
+
+/* whole card is the link */
+.target {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px 20px 20px 18px;
+  border-radius: var(--r-xl);
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 22px 44px -20px rgba(91, 61, 245, 0.75);
+  transition:
+    transform 0.3s var(--spring),
+    box-shadow 0.25s var(--ease);
+}
+
+.target:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 28px 52px -22px rgba(91, 61, 245, 0.85);
+}
+
+.target:active {
+  transform: scale(0.98);
+}
+
+.target .brand-mark {
+  border-radius: 14px;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+.target__text {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.target__label {
+  font: 800 20px/1.15 var(--display);
+  letter-spacing: -0.02em;
+}
+
+.target__meta {
+  font: 500 12.5px/1.4 var(--mono);
+  opacity: 0.82;
+}
+
+.target__arrow {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--accent);
+  font-size: 18px;
+  font-weight: 700;
+  transition: transform 0.3s var(--spring);
+}
+
+.target:hover .target__arrow {
+  transform: translateY(3px);
+}
+
+.download__heads-up {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--card);
+}
+
+.download__heads-up-title {
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.download__heads-up p:last-child {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--text-2);
+}
+
+.download__heads-up em {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  font-style: normal;
+  font-weight: 500;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.download__source {
+  margin-top: 18px;
+  color: var(--text-3);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.download__source a {
+  color: var(--accent);
+  font-weight: 500;
+  transition: color 0.18s var(--ease);
+}
+
+.download__source a:hover {
+  color: var(--accent-hover);
+}
+
+@media (max-width: 860px) {
+  .download__inner {
+    grid-template-columns: 1fr;
+    row-gap: 24px;
+  }
+  .download__head {
+    max-width: 52ch;
+  }
+}
+
+@media (max-width: 420px) {
+  .target {
+    gap: 14px;
+    padding: 16px;
+  }
+  .target .brand-mark {
+    width: 42px;
+    height: 42px;
+  }
+  .target__label {
+    font-size: 17px;
+  }
+}

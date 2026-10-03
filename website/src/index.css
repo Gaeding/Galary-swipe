@@ -1,0 +1,228 @@
+/* colours from the app (lib/core/theme/app_colors.dart) */
+:root {
+  --bg: #f5f1ea;
+  --bg-alt: #eee8de;
+  --card: #ffffff;
+
+  --text: #1c1814;
+  --text-2: #6b6258;
+  --text-3: #9a9084;
+
+  --line: #e5ddd1;
+  --line-2: #d6ccbd;
+
+  --accent: #5b3df5;
+  --accent-hover: #4a2ee0;
+  --accent-soft: #e9e3ff;
+  --accent-line: #d4c9ff;
+
+  --keep: #12a45c;
+  --keep-soft: #daf4e6;
+  --delete: #dc3126;
+  --delete-soft: #fde3df;
+
+  --blue: #2563eb;
+  --blue-soft: #ddeaff;
+  --violet: #7c3aed;
+  --violet-soft: #ede4ff;
+  --green: #0e9354;
+  --green-soft: #daf4e6;
+  --orange: #d9530b;
+  --orange-soft: #ffe6d3;
+
+  --shadow: 59, 42, 24;
+
+  --display: 'Bricolage Grotesque', 'Geist', system-ui, sans-serif;
+  --sans: 'Geist', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'Geist Mono', ui-monospace, Consolas, monospace;
+
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 22px;
+  --r-xl: 30px;
+
+  --nav-h: 64px;
+  --gutter: clamp(20px, 4.5vw, 56px);
+  --section-y: clamp(68px, 8.5vw, 124px);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* Keeps the sticky navbar from covering an anchored section heading. */
+  scroll-padding-top: calc(var(--nav-h) + 24px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 16px/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+}
+
+h3 {
+  font-weight: 700;
+}
+
+p {
+  margin: 0;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ---- layout primitives ---- */
+
+.container {
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  padding-block: var(--section-y);
+}
+
+/* Section opener: "01  FEATURES" */
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.eyebrow::before {
+  content: attr(data-index);
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.section-title {
+  font-size: clamp(28px, 3.3vw, 44px);
+  text-wrap: balance;
+}
+
+.lede {
+  color: var(--text-2);
+  font-size: clamp(15px, 1.12vw, 17px);
+  line-height: 1.66;
+}
+
+/* ---- buttons ---- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  font: 600 15px/1 var(--sans);
+  cursor: pointer;
+  transition:
+    background-color 0.2s var(--ease),
+    border-color 0.2s var(--ease),
+    color 0.2s var(--ease),
+    box-shadow 0.25s var(--ease),
+    transform 0.25s var(--spring);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn--primary {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 10px 24px -12px rgba(91, 61, 245, 0.7);
+}
+
+.btn--primary:hover {
+  background: var(--accent-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px -14px rgba(91, 61, 245, 0.75);
+}
+
+.btn--ghost {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--text);
+  box-shadow: 0 6px 18px -14px rgba(var(--shadow), 0.5);
+}
+
+.btn--ghost:hover {
+  border-color: var(--line-2);
+  transform: translateY(-2px);
+}
+
+.brand-mark {
+  flex: none;
+  display: block;
+}
+
+/* Hidden until GSAP reveals them, but only when scripting is available so a
+   failed bundle can never leave the page blank. */
+.js .js-reveal {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .js-reveal {
+    opacity: 1;
+  }
+}
