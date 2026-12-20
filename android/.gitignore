@@ -12,3 +12,6 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# shared dev key, so every CI build can update the installed app (not for the Play Store)
+!app/dev-signing.keystore

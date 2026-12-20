@@ -8,8 +8,8 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// release key lives in android/key.properties (not committed). falls back to the
-// debug key so the project still builds for anyone else
+// release key lives in android/key.properties (not committed). Without it, release
+// builds use the shared dev key below.
 val keystoreProperties = Properties().apply {
     val file = rootProject.file("key.properties")
     if (file.exists()) FileInputStream(file).use { load(it) }
@@ -40,6 +40,15 @@ android {
     }
 
     signingConfigs {
+        // Committed on purpose: every machine and CI run would otherwise create its own
+        // debug key, and Android refuses to update an app signed with a different key.
+        // Only for sideloading, the Play Store upload key goes in key.properties.
+        getByName("debug") {
+            storeFile = file("dev-signing.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         if (hasReleaseKey) {
             create("release") {
                 storeFile = file(keystoreProperties.getProperty("storeFile"))
