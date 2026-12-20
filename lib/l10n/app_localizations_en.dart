@@ -173,7 +173,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeEmptyTitle => 'No photos or videos yet';
 
   @override
-  String get homeEmptyLimitedMessage => 'You\'ve given GalSwipe access to selected items only, and none are selected.';
+  String get homeEmptyLimitedMessage =>
+      'You\'ve given Galary-Swipe access to selected items only, and none are selected.';
 
   @override
   String get homeEmptyMessage => 'Photos and videos you take or save will show up here, ready to review.';
@@ -263,7 +264,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resetHistory => 'Reset review history';
 
   @override
-  String get limitedAccessNote => 'GalSwipe can only see the items you selected.';
+  String get limitedAccessNote => 'Galary-Swipe can only see the items you selected.';
 
   @override
   String keptSkipped(int count) {
@@ -653,7 +654,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allowAccess => 'Allow access';
 
   @override
-  String get permissionDenied => 'GalSwipe can\'t show anything to review without access to your photos and videos.';
+  String get permissionDenied =>
+      'Galary-Swipe can\'t show anything to review without access to your photos and videos.';
 
   @override
   String get permissionHeadline => 'Swipe through\nyour gallery.';
@@ -759,7 +761,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trashEmptyMessage =>
-      'Things you delete with GalSwipe wait here for 30 days, so you can always change your mind.';
+      'Things you delete with Galary-Swipe wait here for 30 days, so you can always change your mind.';
 
   @override
   String get clearSelection => 'Clear selection';
@@ -859,7 +861,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderSheetIntro =>
-      'GalSwipe checks in regularly and shows you every photo added since the last round: camera, screenshots, WhatsApp, downloads.';
+      'Galary-Swipe checks in regularly and shows you every photo added since the last round: camera, screenshots, WhatsApp, downloads.';
 
   @override
   String get remindersOn => 'Reminders on';
