@@ -29,6 +29,7 @@ class ReminderManager(context: Context) {
 
     companion object {
         const val ACTION_FIRE = "com.galswipe.galswipe.REMINDER_FIRE"
+        const val ACTION_TEST = "com.galswipe.galswipe.REMINDER_TEST"
         const val EXTRA_OPEN_ROUND = "galswipe.openReminderRound"
 
         private const val TAG = "GalSwipeReminder"
@@ -37,6 +38,8 @@ class ReminderManager(context: Context) {
         private const val NOTIFICATION_ID = 4301
         private const val REQUEST_ALARM = 4302
         private const val REQUEST_OPEN = 4303
+        private const val REQUEST_TEST = 4305
+        private const val TEST_DELAY_MILLIS = 60_000L
 
         private const val KEY_ENABLED = "enabled"
         private const val KEY_UNIT = "unit"
@@ -127,6 +130,31 @@ class ReminderManager(context: Context) {
         }
     }
 
+    // For trying it out: same alarm path as the real reminder, but in a minute, always shows
+    // the notification and leaves the schedule alone. The app can be closed meanwhile.
+    fun scheduleTest(): Long {
+        val at = System.currentTimeMillis() + TEST_DELAY_MILLIS
+        val pending = PendingIntent.getBroadcast(
+            app,
+            REQUEST_TEST,
+            Intent(app, ReminderReceiver::class.java).setAction(ACTION_TEST),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        app.getSystemService(AlarmManager::class.java)
+            ?.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
+        return at
+    }
+
+    // Called from the test alarm, on a background thread.
+    fun onTestAlarm() {
+        try {
+            val since = prefs.getLong(KEY_SINCE, 0L).takeIf { it > 0L } ?: System.currentTimeMillis()
+            showNotification(countNewPhotos(since), since, test = true)
+        } catch (e: Exception) {
+            Log.w(TAG, "test reminder failed", e)
+        }
+    }
+
     /**
      * Photos added since [sinceMillis] that haven't been kept yet. Same rule as the
      * "new photos" round in Flutter (CleaningMode.newSince). -1 = can't read the gallery.
@@ -186,7 +214,7 @@ class ReminderManager(context: Context) {
         }
     }
 
-    private fun showNotification(count: Int, sinceMillis: Long) {
+    private fun showNotification(count: Int, sinceMillis: Long, test: Boolean = false) {
         if (!notificationsAllowed()) return
         val manager = app.getSystemService(NotificationManager::class.java) ?: return
         manager.createNotificationChannel(
@@ -200,7 +228,7 @@ class ReminderManager(context: Context) {
             -1 -> "Zeit für deine Foto-Runde"
             1 -> "1 neues Foto seit $day"
             else -> "$count neue Fotos seit $day"
-        }
+        }.let { if (test) "Test: $it" else it }
         val open = Intent(app, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             .putExtra(EXTRA_OPEN_ROUND, true)

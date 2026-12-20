@@ -176,6 +176,8 @@ void main() {
           case 'requestNotificationPermission':
             nativeState = {...nativeState, 'notificationsAllowed': grantOnRequest};
             return grantOnRequest;
+          case 'scheduleTest':
+            return DateTime(2026, 12, 20, 12, 1).millisecondsSinceEpoch;
           case 'takeOpenRequest':
             return true;
           case 'state':
@@ -212,6 +214,21 @@ void main() {
       final ok = await controller.configure(enabled: true, interval: ReminderInterval.weekly, hour: 19, minute: 0);
       expect(ok, isFalse);
       expect(controller.state.enabled, isTrue);
+      controller.dispose();
+    });
+
+    test('test reminder asks for notifications first', () async {
+      final controller = ReminderController(ReminderApi());
+      await controller.start();
+      expect(await controller.sendTest(), isTrue);
+      expect(calls.map((c) => c.method), containsAllInOrder(['requestNotificationPermission', 'scheduleTest']));
+
+      calls.clear();
+      grantOnRequest = false;
+      nativeState = {...nativeState, 'notificationsAllowed': false};
+      await controller.requestNotifications();
+      expect(await controller.sendTest(), isFalse);
+      expect(calls.map((c) => c.method), isNot(contains('scheduleTest')));
       controller.dispose();
     });
 

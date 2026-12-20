@@ -33,6 +33,12 @@ class ReminderApi {
   Future<ReminderState> completeRound(DateTime since) =>
       _stateCall('completeRound', {'sinceMillis': since.millisecondsSinceEpoch});
 
+  // test notification in about a minute, returns when
+  Future<DateTime> scheduleTest() async {
+    final millis = await _channel.invokeMethod<int>('scheduleTest');
+    return DateTime.fromMillisecondsSinceEpoch(millis ?? DateTime.now().millisecondsSinceEpoch);
+  }
+
   Future<bool> requestNotificationPermission() async =>
       await _channel.invokeMethod<bool>('requestNotificationPermission') ?? false;
 

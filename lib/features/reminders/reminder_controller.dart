@@ -65,6 +65,16 @@ class ReminderController extends ChangeNotifier with WidgetsBindingObserver {
     return allowed;
   }
 
+  // debug builds: real alarm + notification in about a minute, schedule stays as it is.
+  // false if notifications are blocked.
+  Future<bool> sendTest() async {
+    var allowed = _state.notificationsAllowed;
+    if (!allowed) allowed = await requestNotifications();
+    if (!allowed) return false;
+    await _api.scheduleTest();
+    return true;
+  }
+
   // round finished: photos added after [since] go into the next one.
   // Also when reminders are off, so switching them back on doesn't bring old photos back.
   Future<void> completeRound(DateTime since) async {

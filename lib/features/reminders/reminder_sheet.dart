@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../app/app_scope.dart';
@@ -74,6 +75,24 @@ class _ReminderSheetState extends State<ReminderSheet> {
         ),
       );
     }
+  }
+
+  Future<void> _sendTest() async {
+    final deps = AppScope.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await deps.reminders.sendTest();
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            ok
+                ? 'Test-Erinnerung kommt in etwa einer Minute. Du kannst die App schließen.'
+                : 'Benachrichtigungen sind blockiert.',
+          ),
+          action: ok ? null : SnackBarAction(label: 'Einstellungen', onPressed: deps.library.openSettings),
+        ),
+      );
   }
 
   @override
@@ -165,6 +184,15 @@ class _ReminderSheetState extends State<ReminderSheet> {
                   ],
                 ),
         ),
+        if (kDebugMode) ...[
+          const SizedBox(height: 16),
+          AppButton(
+            label: 'Test-Erinnerung in 1 Minute',
+            icon: Icons.notifications_active_outlined,
+            variant: AppButtonVariant.secondary,
+            onPressed: _sendTest,
+          ),
+        ],
         const SizedBox(height: 24),
         AppButton(label: 'Speichern', busy: _saving, onPressed: _saving ? null : _save),
         const SizedBox(height: 4),

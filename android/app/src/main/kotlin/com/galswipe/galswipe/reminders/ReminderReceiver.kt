@@ -23,6 +23,17 @@ class ReminderReceiver : BroadcastReceiver() {
                 }.start()
             }
 
+            ReminderManager.ACTION_TEST -> {
+                val pending = goAsync()
+                Thread {
+                    try {
+                        manager.onTestAlarm()
+                    } finally {
+                        pending.finish()
+                    }
+                }.start()
+            }
+
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED,
             Intent.ACTION_TIME_CHANGED,

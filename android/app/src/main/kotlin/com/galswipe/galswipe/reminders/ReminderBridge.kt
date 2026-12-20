@@ -50,6 +50,8 @@ class ReminderBridge(
                 result.success(manager.state())
             }
 
+            "scheduleTest" -> result.success(manager.scheduleTest())
+
             "requestNotificationPermission" -> requestNotificationPermission(result)
 
             "takeOpenRequest" -> {
