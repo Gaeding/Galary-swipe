@@ -136,6 +136,7 @@ class MediaStoreBridge(private val activity: Activity) : MethodChannel.MethodCal
             MediaStore.Files.FileColumns._ID,
             MediaStore.Files.FileColumns.MEDIA_TYPE,
             MediaStore.MediaColumns.SIZE,
+            MediaStore.MediaColumns.DATE_ADDED,
             MediaStore.MediaColumns.DISPLAY_NAME,
             MediaStore.MediaColumns.BUCKET_DISPLAY_NAME,
             COL_BUCKET_ID,
@@ -160,6 +161,8 @@ class MediaStoreBridge(private val activity: Activity) : MethodChannel.MethodCal
             val sizes = LongArray(count)
             val flags = ByteArray(count)
             val buckets = LongArray(count)
+            // seconds, when the file showed up on the phone (reminder rounds use this)
+            val added = LongArray(count)
             // bucket id -> name, LinkedHashMap keeps the newest-first order
             val albums = LinkedHashMap<Long, String>()
 
@@ -167,6 +170,7 @@ class MediaStoreBridge(private val activity: Activity) : MethodChannel.MethodCal
             val bucketIdCol = c.getColumnIndex(COL_BUCKET_ID)
             val typeCol = c.getColumnIndexOrThrow(MediaStore.Files.FileColumns.MEDIA_TYPE)
             val sizeCol = c.getColumnIndexOrThrow(MediaStore.MediaColumns.SIZE)
+            val addedCol = c.getColumnIndex(MediaStore.MediaColumns.DATE_ADDED)
             val nameCol = c.getColumnIndex(MediaStore.MediaColumns.DISPLAY_NAME)
             val bucketCol = c.getColumnIndex(MediaStore.MediaColumns.BUCKET_DISPLAY_NAME)
             val pathCol = c.getColumnIndex(MediaStore.MediaColumns.RELATIVE_PATH)
@@ -195,6 +199,7 @@ class MediaStoreBridge(private val activity: Activity) : MethodChannel.MethodCal
                 ids[i] = c.getLong(idCol)
                 sizes[i] = if (c.isNull(sizeCol)) 0L else c.getLong(sizeCol)
                 flags[i] = f.toByte()
+                added[i] = c.longOrNull(addedCol) ?: 0L
                 i++
             }
 
@@ -203,6 +208,7 @@ class MediaStoreBridge(private val activity: Activity) : MethodChannel.MethodCal
                 "sizes" to sizes.copyOf(i),
                 "flags" to flags.copyOf(i),
                 "buckets" to buckets.copyOf(i),
+                "added" to added.copyOf(i),
                 "albumIds" to albums.keys.toLongArray(),
                 "albumNames" to albums.values.toList(),
             )
@@ -214,6 +220,7 @@ class MediaStoreBridge(private val activity: Activity) : MethodChannel.MethodCal
         "sizes" to LongArray(0),
         "flags" to ByteArray(0),
         "buckets" to LongArray(0),
+        "added" to LongArray(0),
         "albumIds" to LongArray(0),
         "albumNames" to emptyList<String>(),
     )

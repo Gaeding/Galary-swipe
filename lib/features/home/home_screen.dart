@@ -19,6 +19,8 @@ import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/pressable.dart';
 import '../library/library_controller.dart';
 import '../queue/confirmation_sheet.dart';
+import '../reminders/reminder_card.dart';
+import '../reminders/reminder_sheet.dart';
 import '../session/session_screen.dart';
 import '../trash/trash_screen.dart';
 import 'widgets/home_cards.dart';
@@ -58,7 +60,10 @@ class HomeScreen extends StatelessWidget {
             onAction: limited ? library.requestAccess : library.refresh,
           );
         } else {
-          body = _Dashboard(key: const ValueKey('dashboard'), library: library);
+          body = _ReminderLauncher(
+            key: const ValueKey('dashboard'),
+            child: _Dashboard(library: library),
+          );
         }
 
         return Scaffold(
@@ -191,6 +196,52 @@ Future<void> _confirmDiscard(BuildContext context, SessionProgress paused) async
   if (discard == true) await library.discardPausedSession();
 }
 
+// Tapping the reminder notification opens the app straight into the new photos round.
+class _ReminderLauncher extends StatefulWidget {
+  const _ReminderLauncher({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<_ReminderLauncher> createState() => _ReminderLauncherState();
+}
+
+class _ReminderLauncherState extends State<_ReminderLauncher> {
+  late final AppDependencies _deps = AppScope.of(context);
+  bool _listening = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_listening) return;
+    _listening = true;
+    _deps.reminders.addListener(_check);
+    _deps.library.addListener(_check);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+  }
+
+  @override
+  void dispose() {
+    _deps.reminders.removeListener(_check);
+    _deps.library.removeListener(_check);
+    super.dispose();
+  }
+
+  void _check() {
+    if (!mounted || !_deps.reminders.openRequested) return;
+    final mode = _deps.library.newPhotosMode;
+    // not ready yet, the next notify (index loaded / settings read) tries again
+    if (mode == null || _deps.library.status != LibraryStatus.ready) return;
+    _deps.reminders.takeOpenRequest();
+    // something is already open on top (a session, the trash), leave it alone
+    if (ModalRoute.of(context)?.isCurrent == false) return;
+    unawaited(_startSession(context, mode));
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
 class _TopBar extends StatelessWidget {
   const _TopBar();
 
@@ -205,6 +256,12 @@ class _TopBar extends StatelessWidget {
           const SizedBox(width: 10),
           Text('GalSwipe', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
           const Spacer(),
+          IconCircleButton(
+            icon: Icons.notifications_none_rounded,
+            label: 'Erinnerungen',
+            background: AppColors.of(context).surface,
+            onPressed: () => ReminderSheet.show(context),
+          ),
           const TrashShortcut(),
           ListenableBuilder(
             listenable: deps.theme,
@@ -250,7 +307,7 @@ class _Loading extends StatelessWidget {
 }
 
 class _Dashboard extends StatelessWidget {
-  const _Dashboard({super.key, required this.library});
+  const _Dashboard({required this.library});
 
   final LibraryController library;
 
@@ -302,6 +359,27 @@ class _Dashboard extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
               ],
+              rise(
+                ListenableBuilder(
+                  listenable: deps.reminders,
+                  builder: (context, _) {
+                    final newPhotos = library.newPhotosMode;
+                    return ReminderCard(
+                      state: deps.reminders.state,
+                      summary: newPhotos == null ? ModeSummary.zero : library.summary(newPhotos),
+                      onStart: () {
+                        if (newPhotos != null) unawaited(_startSession(context, newPhotos));
+                      },
+                      onSettings: () => ReminderSheet.show(context),
+                      onAllowNotifications: () async {
+                        if (!await deps.reminders.requestNotifications()) await library.openSettings();
+                      },
+                    );
+                  },
+                ),
+                1,
+              ),
+              const SizedBox(height: 16),
               rise(
                 HeroCard(
                   summary: library.summary(CleaningMode.all),

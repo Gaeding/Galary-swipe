@@ -35,6 +35,7 @@ class MediaStoreApi {
       sizes: map['sizes'] as Int64List? ?? Int64List(0),
       flags: map['flags'] as Uint8List? ?? Uint8List(0),
       albums: map['buckets'] as Int64List?,
+      added: map['added'] as Int64List?,
       albumNames: {
         for (var i = 0; i < albumIds.length && i < albumNames.length; i++)
           albumIds[i]: (albumNames[i] as String?) ?? 'Album',

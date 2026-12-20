@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'media_ref.dart';
 
-enum MediaOrder { newestFirst, largestFirst }
+enum MediaOrder { newestFirst, largestFirst, oldestAddedFirst }
 
 const int largeFileThreshold = 25 * 1000 * 1000;
 
@@ -32,6 +32,23 @@ class CleaningMode {
     matches: (ref) => ref.albumId == albumId,
     albumId: albumId,
   );
+
+  // Photos (not videos) that showed up on the phone since the last reminder round,
+  // from every folder (camera, screenshots, WhatsApp, downloads...). Oldest first.
+  // Same rule as ReminderManager.countNewPhotos on the native side.
+  factory CleaningMode.newSince(DateTime since) {
+    final sinceSeconds = since.millisecondsSinceEpoch ~/ 1000;
+    return CleaningMode(
+      id: newPhotosId,
+      title: 'Neue Fotos',
+      itemNoun: 'neue Fotos',
+      icon: Icons.notifications_active_rounded,
+      matches: (ref) => ref.isPhoto && ref.addedAt >= sinceSeconds,
+      order: MediaOrder.oldestAddedFirst,
+    );
+  }
+
+  static const newPhotosId = 'new';
 
   final String id;
   final String title;
@@ -102,6 +119,8 @@ class CleaningMode {
     final selected = refs.where(matches).toList();
     if (order == MediaOrder.largestFirst) {
       selected.sort((a, b) => b.sizeBytes.compareTo(a.sizeBytes));
+    } else if (order == MediaOrder.oldestAddedFirst) {
+      selected.sort((a, b) => a.addedAt.compareTo(b.addedAt));
     }
     return selected;
   }
