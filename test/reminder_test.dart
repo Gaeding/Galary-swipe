@@ -1,7 +1,9 @@
 import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:galswipe/core/format/formatters.dart';
 import 'package:galswipe/data/media_repository.dart';
 import 'package:galswipe/data/review_store.dart';
 import 'package:galswipe/domain/cleaning_mode.dart';
@@ -13,9 +15,12 @@ import 'package:galswipe/domain/reminder.dart';
 import 'package:galswipe/features/library/library_controller.dart';
 import 'package:galswipe/features/reminders/reminder_controller.dart';
 import 'package:galswipe/features/reminders/reminder_format.dart';
+import 'package:galswipe/l10n/app_localizations.dart';
 import 'package:galswipe/platform/media_store_api.dart';
 import 'package:galswipe/platform/permissions_api.dart';
 import 'package:galswipe/platform/reminder_api.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
 
 int _seconds(DateTime d) => d.millisecondsSinceEpoch ~/ 1000;
 
@@ -40,16 +45,23 @@ class _GrantedPermissions extends PermissionsApi {
 }
 
 void main() {
+  final en = lookupAppLocalizations(const Locale('en'));
+  final de = lookupAppLocalizations(const Locale('de'));
+
+  setUpAll(initializeDateFormatting);
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('ReminderInterval', () {
     test('labels', () {
-      expect(ReminderInterval.weekly.label, 'alle 7 Tage');
-      expect(ReminderInterval.monthly.label, 'jeden Monat');
-      expect(ReminderInterval.quarterly.label, 'alle 3 Monate');
-      expect(const ReminderInterval.days(1).label, 'jeden Tag');
-      expect(ReminderInterval.weekly.shortLabel, '1 Woche');
-      expect(ReminderInterval.quarterly.shortLabel, '3 Monate');
+      expect(ReminderInterval.weekly.label(de), 'alle 7 Tage');
+      expect(ReminderInterval.monthly.label(de), 'jeden Monat');
+      expect(ReminderInterval.quarterly.label(de), 'alle 3 Monate');
+      expect(const ReminderInterval.days(1).label(de), 'jeden Tag');
+      expect(ReminderInterval.weekly.shortLabel(de), '1 Woche');
+      expect(ReminderInterval.quarterly.shortLabel(de), '3 Monate');
+      expect(ReminderInterval.weekly.label(en), 'every 7 days');
+      expect(ReminderInterval.monthly.shortLabel(en), '1 month');
     });
 
     test('presets', () {
@@ -262,22 +274,38 @@ void main() {
   group('German formatting', () {
     final now = DateTime(2026, 12, 20, 11);
 
+    setUp(() => Intl.defaultLocale = 'de');
+    tearDown(() => Intl.defaultLocale = null);
+
     test('days', () {
-      expect(formatDayDe(DateTime(2026, 12, 13), now: now), '13. Dez.');
-      expect(formatDayDe(DateTime(2026, 3, 1), now: now), '1. März');
-      expect(formatDayDe(DateTime(2025, 5, 2), now: now), '2. Mai 2025');
+      expect(formatDay(DateTime(2026, 12, 13), now: now), '13. Dez.');
+      expect(formatDay(DateTime(2026, 3, 1), now: now), '1. März');
+      expect(formatDay(DateTime(2025, 5, 2), now: now), '2. Mai 2025');
     });
 
     test('next reminder', () {
-      expect(formatReminderTimeDe(DateTime(2026, 12, 20, 19), now: now), 'heute, 19:00');
-      expect(formatReminderTimeDe(DateTime(2026, 12, 21, 8, 5), now: now), 'morgen, 08:05');
-      expect(formatReminderTimeDe(DateTime(2026, 12, 26, 19), now: now), 'Sa., 26. Dez., 19:00');
-      expect(formatReminderTimeDe(DateTime(2027, 1, 20, 19), now: now), 'Mi., 20. Jan. 2027, 19:00');
+      expect(formatReminderTime(de, DateTime(2026, 12, 20, 19), now: now), 'heute, 19:00');
+      expect(formatReminderTime(de, DateTime(2026, 12, 21, 8, 5), now: now), 'morgen, 08:05');
+      expect(formatReminderTime(de, DateTime(2026, 12, 26, 19), now: now), 'Sa., 26. Dez., 19:00');
+      expect(formatReminderTime(de, DateTime(2027, 1, 20, 19), now: now), 'Mi., 20. Jan. 2027, 19:00');
     });
 
     test('counts', () {
-      expect(newPhotosDe(1), '1 neues Foto');
-      expect(newPhotosDe(1432), '1.432 neue Fotos');
+      expect(de.newPhotoCount(1), '1 neues Foto');
+      expect(de.newPhotoCount(1432), '1.432 neue Fotos');
+    });
+  });
+
+  group('English formatting', () {
+    final now = DateTime(2026, 12, 20, 11);
+
+    setUp(() => Intl.defaultLocale = 'en');
+    tearDown(() => Intl.defaultLocale = null);
+
+    test('next reminder', () {
+      expect(formatReminderTime(en, DateTime(2026, 12, 21, 19), now: now), 'tomorrow, 7:00\u202fPM');
+      expect(formatReminderTime(en, DateTime(2026, 12, 26, 19), now: now), 'Sat, Dec 26, 7:00\u202fPM');
+      expect(en.newPhotoCount(1432), '1,432 new photos');
     });
   });
 

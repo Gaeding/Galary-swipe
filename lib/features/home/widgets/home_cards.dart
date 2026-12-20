@@ -8,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../domain/cleaning_mode.dart';
 import '../../../domain/media_ref.dart';
 import '../../../domain/session_progress.dart';
+import '../../../l10n/l10n.dart';
 import '../../../platform/media_thumbnail.dart';
 import '../../../shared/widgets/animated_count.dart';
 import '../../../shared/widgets/pressable.dart';
@@ -105,16 +106,18 @@ class ContinueCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
+    final title = progress.title(l10n);
     final selected = progress.queuedIds.length;
     final detail = [
-      '${formatCount(progress.reviewed)} of ${formatCount(progress.total)} reviewed',
-      if (selected > 0) '${plural(selected, 'item')} selected',
+      l10n.reviewedOfTotal(formatCount(progress.reviewed), formatCount(progress.total)),
+      if (selected > 0) l10n.itemsSelected(l10n.itemCount(selected)),
     ].join('  ·  ');
 
     return Pressable(
       onTap: onResume,
       pressedScale: 0.98,
-      semanticLabel: 'Continue cleaning ${progress.modeTitle}. $detail',
+      semanticLabel: l10n.continueCleaningSemantics(title, detail),
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
@@ -139,7 +142,7 @@ class ContinueCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    'Continue where you left off',
+                    l10n.continueWhereLeftOff,
                     style: text.labelMedium?.copyWith(color: c.onBrand.withValues(alpha: 0.85)),
                   ),
                 ),
@@ -150,7 +153,7 @@ class ContinueCard extends StatelessWidget {
                     padding: const EdgeInsets.all(6),
                     child: Semantics(
                       button: true,
-                      label: 'Discard paused session',
+                      label: l10n.discardPausedSession,
                       child: Icon(Icons.close_rounded, color: c.onBrand.withValues(alpha: 0.7), size: 20),
                     ),
                   ),
@@ -166,7 +169,7 @@ class ContinueCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        progress.modeTitle,
+                        title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: text.headlineSmall?.copyWith(color: c.onBrand),
@@ -215,14 +218,15 @@ class HeroCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final bytes = byteParts(summary.remainingBytes);
     final done = summary.remaining == 0;
+    final l10n = context.l10n;
 
     return Pressable(
       onTap: onStart,
       enabled: onStart != null,
       pressedScale: 0.98,
       semanticLabel: done
-          ? 'All media reviewed'
-          : 'Start swiping. ${formatCount(summary.remaining)} items to review, ${formatBytes(summary.remainingBytes)}',
+          ? l10n.allMediaReviewed
+          : l10n.startSwipingSemantics(l10n.itemCount(summary.remaining), formatBytes(summary.remainingBytes)),
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.fromLTRB(22, 22, 14, 20),
@@ -248,7 +252,7 @@ class HeroCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Your whole gallery', style: text.labelLarge?.copyWith(color: c.textSecondary)),
+                      Text(l10n.wholeGallery, style: text.labelLarge?.copyWith(color: c.textSecondary)),
                       const SizedBox(height: 8),
                       FittedBox(
                         fit: BoxFit.scaleDown,
@@ -256,7 +260,7 @@ class HeroCard extends StatelessWidget {
                         child: AnimatedCount(value: summary.remaining, style: text.displayMedium),
                       ),
                       Text(
-                        done ? 'all reviewed' : 'left to review',
+                        done ? l10n.allReviewedLower : l10n.leftToReview,
                         style: text.bodyMedium?.copyWith(color: c.textSecondary),
                       ),
                       const SizedBox(height: 14),
@@ -286,7 +290,7 @@ class HeroCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    done ? 'All caught up' : 'Start swiping',
+                    done ? l10n.allCaughtUp : l10n.startSwiping,
                     style: text.labelLarge?.copyWith(color: done ? c.textSecondary : c.onBrand, fontSize: 16),
                   ),
                   if (!done) ...[
@@ -315,11 +319,14 @@ class FilterTile extends StatelessWidget {
     final c = AppColors.of(context);
     final text = Theme.of(context).textTheme;
     final (soft, strong) = c.tone(mode.tone);
+    final l10n = context.l10n;
+    final title = mode.title(l10n);
+    final caption = mode.caption(l10n);
     final String detail;
     if (summary.isEmpty) {
-      detail = 'None found';
+      detail = l10n.noneFound;
     } else if (summary.isDone) {
-      detail = 'All reviewed';
+      detail = l10n.allReviewed;
     } else {
       detail = '${formatCount(summary.remaining)}  ·  ${formatBytes(summary.remainingBytes)}';
     }
@@ -329,7 +336,7 @@ class FilterTile extends StatelessWidget {
       enabled: !summary.isEmpty,
       pressedScale: 0.95,
       haptic: HapticEvent.tap,
-      semanticLabel: '${mode.title}, $detail',
+      semanticLabel: '$title, $detail',
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.fromLTRB(16, 16, 12, 16),
@@ -350,10 +357,10 @@ class FilterTile extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 18),
-            Text(mode.title, style: text.titleMedium?.copyWith(fontFamily: AppTheme.displayFamily)),
+            Text(title, style: text.titleMedium?.copyWith(fontFamily: AppTheme.displayFamily)),
             const SizedBox(height: 2),
             Text(
-              mode.caption == null ? detail : '${mode.caption}  ·  $detail',
+              caption == null ? detail : '$caption  ·  $detail',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: text.labelMedium?.tabular.copyWith(color: strong),
@@ -382,15 +389,17 @@ class AlbumCard extends StatelessWidget {
       MediaQuery.devicePixelRatioOf(context),
     );
     final done = summary.isDone;
+    final l10n = context.l10n;
+    final title = mode.title(l10n);
     final detail = done
-        ? 'All reviewed'
-        : '${formatCount(summary.remaining)} left  ·  ${formatBytes(summary.remainingBytes)}';
+        ? l10n.allReviewed
+        : '${l10n.albumLeft(formatCount(summary.remaining))}  ·  ${formatBytes(summary.remainingBytes)}';
 
     return Pressable(
       onTap: onTap,
       pressedScale: 0.95,
       haptic: HapticEvent.tap,
-      semanticLabel: '${mode.title} album, $detail',
+      semanticLabel: l10n.albumSemantics(title, detail),
       excludeSemantics: true,
       child: Container(
         decoration: BoxDecoration(
@@ -431,7 +440,7 @@ class AlbumCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    mode.title,
+                    title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: text.titleSmall?.copyWith(fontFamily: AppTheme.displayFamily, fontSize: 16),

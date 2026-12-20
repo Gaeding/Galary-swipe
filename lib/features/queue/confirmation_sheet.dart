@@ -7,6 +7,7 @@ import '../../domain/media_item.dart';
 import '../../platform/media_thumbnail.dart';
 import '../../shared/widgets/app_button.dart';
 import '../../shared/widgets/media_image.dart';
+import '../../l10n/l10n.dart';
 
 abstract final class ConfirmationSheet {
   static Future<bool> show(BuildContext context, {required List<MediaItem> items, required bool supportsTrash}) async {
@@ -33,14 +34,15 @@ class _ConfirmationContent extends StatelessWidget {
     final bytes = items.fold<int>(0, (sum, i) => sum + i.sizeBytes);
     final videos = items.where((i) => i.isVideo).length;
     final photos = items.length - videos;
-    final kinds = [if (photos > 0) plural(photos, 'photo'), if (videos > 0) plural(videos, 'video')].join('  ·  ');
+    final l10n = context.l10n;
+    final kinds = [if (photos > 0) l10n.photoCount(photos), if (videos > 0) l10n.videoCount(videos)].join('  ·  ');
 
     return SheetFrame(
       children: [
         Center(child: _FannedThumbnails(items: items.take(3).toList())),
         const SizedBox(height: 24),
         Text(
-          supportsTrash ? 'Move to Trash?' : 'Delete permanently?',
+          supportsTrash ? l10n.moveToTrashQuestion : l10n.deletePermanentlyQuestion,
           style: text.headlineSmall,
           textAlign: TextAlign.center,
         ),
@@ -50,7 +52,7 @@ class _ConfirmationContent extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            Text(plural(items.length, 'item'), style: text.titleLarge?.tabular),
+            Text(l10n.itemCount(items.length), style: text.titleLarge?.tabular),
             Text('  ·  ', style: text.titleLarge?.copyWith(color: c.textTertiary)),
             Text(formatBytes(bytes), style: text.titleLarge?.tabular),
           ],
@@ -74,25 +76,22 @@ class _ConfirmationContent extends StatelessWidget {
                 color: supportsTrash ? c.textSecondary : c.delete,
               ),
               const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  supportsTrash
-                      ? 'Android keeps trashed items for 30 days, so you can still restore them from your gallery app.'
-                      : "This version of Android has no trash. Deleted items can't be recovered.",
-                  style: text.bodySmall,
-                ),
-              ),
+              Expanded(child: Text(supportsTrash ? l10n.trashKeepsNote : l10n.noTrashNote, style: text.bodySmall)),
             ],
           ),
         ),
         const SizedBox(height: 24),
         AppButton(
-          label: supportsTrash ? 'Move to Trash' : 'Delete permanently',
+          label: supportsTrash ? l10n.moveToTrash : l10n.deletePermanently,
           variant: AppButtonVariant.destructive,
           onPressed: () => Navigator.of(context).pop(true),
         ),
         const SizedBox(height: 4),
-        AppButton(label: 'Cancel', variant: AppButtonVariant.quiet, onPressed: () => Navigator.of(context).pop(false)),
+        AppButton(
+          label: l10n.cancel,
+          variant: AppButtonVariant.quiet,
+          onPressed: () => Navigator.of(context).pop(false),
+        ),
       ],
     );
   }

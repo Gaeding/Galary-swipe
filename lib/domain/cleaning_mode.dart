@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
 import 'media_ref.dart';
 
 enum MediaOrder { newestFirst, largestFirst, oldestAddedFirst }
@@ -14,11 +15,9 @@ enum ModeTone { brand, blue, violet, green, orange }
 class CleaningMode {
   const CleaningMode({
     required this.id,
-    required this.title,
-    required this.itemNoun,
     required this.icon,
     required this.matches,
-    this.caption,
+    this.albumName,
     this.order = MediaOrder.newestFirst,
     this.tone = ModeTone.brand,
     this.albumId,
@@ -26,8 +25,7 @@ class CleaningMode {
 
   factory CleaningMode.album(int albumId, String name) => CleaningMode(
     id: 'album:$albumId',
-    title: name,
-    itemNoun: 'items',
+    albumName: name,
     icon: Icons.folder_outlined,
     matches: (ref) => ref.albumId == albumId,
     albumId: albumId,
@@ -40,8 +38,6 @@ class CleaningMode {
     final sinceSeconds = since.millisecondsSinceEpoch ~/ 1000;
     return CleaningMode(
       id: newPhotosId,
-      title: 'Neue Fotos',
-      itemNoun: 'neue Fotos',
       icon: Icons.notifications_active_rounded,
       matches: (ref) => ref.isPhoto && ref.addedAt >= sinceSeconds,
       order: MediaOrder.oldestAddedFirst,
@@ -51,14 +47,11 @@ class CleaningMode {
   static const newPhotosId = 'new';
 
   final String id;
-  final String title;
 
-  // "12 photos to review"
-  final String itemNoun;
+  // albums are named by the phone, the fixed modes are translated (see title)
+  final String? albumName;
   final IconData icon;
   final bool Function(MediaRef ref) matches;
-
-  final String? caption;
   final MediaOrder order;
   final ModeTone tone;
 
@@ -66,27 +59,28 @@ class CleaningMode {
 
   bool get isAlbum => albumId != null;
 
-  static const all = CleaningMode(
-    id: 'all',
-    title: 'All media',
-    itemNoun: 'items',
-    icon: Icons.photo_library_rounded,
-    matches: _any,
-  );
+  String title(AppLocalizations l10n) => albumName ?? titleForId(id, l10n) ?? id;
 
-  static const photos = CleaningMode(
-    id: 'photos',
-    title: 'Photos',
-    itemNoun: 'photos',
-    icon: Icons.image_rounded,
-    matches: _isPhoto,
-    tone: ModeTone.blue,
-  );
+  String? caption(AppLocalizations l10n) => id == largeFiles.id ? l10n.modeLargeFilesCaption : null;
+
+  // Title of a fixed mode by id, null for albums. A paused session only stores the id
+  // (and the album name), so it shows up in whatever language the app is in now.
+  static String? titleForId(String id, AppLocalizations l10n) => switch (id) {
+    'all' => l10n.modeAll,
+    'photos' => l10n.modePhotos,
+    'videos' => l10n.modeVideos,
+    'screenshots' => l10n.modeScreenshots,
+    'large' => l10n.modeLargeFiles,
+    newPhotosId => l10n.modeNewPhotos,
+    _ => null,
+  };
+
+  static const all = CleaningMode(id: 'all', icon: Icons.photo_library_rounded, matches: _any);
+
+  static const photos = CleaningMode(id: 'photos', icon: Icons.image_rounded, matches: _isPhoto, tone: ModeTone.blue);
 
   static const videos = CleaningMode(
     id: 'videos',
-    title: 'Videos',
-    itemNoun: 'videos',
     icon: Icons.play_circle_rounded,
     matches: _isVideo,
     tone: ModeTone.violet,
@@ -94,8 +88,6 @@ class CleaningMode {
 
   static const screenshots = CleaningMode(
     id: 'screenshots',
-    title: 'Screenshots',
-    itemNoun: 'screenshots',
     icon: Icons.screenshot_rounded,
     matches: _isScreenshot,
     tone: ModeTone.green,
@@ -103,9 +95,6 @@ class CleaningMode {
 
   static const largeFiles = CleaningMode(
     id: 'large',
-    title: 'Large files',
-    itemNoun: 'large files',
-    caption: 'Over 25 MB',
     icon: Icons.data_usage_rounded,
     matches: _isLarge,
     order: MediaOrder.largestFirst,

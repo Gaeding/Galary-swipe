@@ -39,3 +39,15 @@ jobs:
           name: galswipe-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
           retention-days: 14
+
+      # release build for the phone, signed with android/key.properties if present
+      # (CI has none, so it falls back to the debug key, see android/app/build.gradle.kts)
+      - run: flutter build apk --release
+
+      - run: cp build/app/outputs/flutter-apk/app-release.apk Galary-Swipe.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Galary-Swipe
+          path: Galary-Swipe.apk
+          retention-days: 30

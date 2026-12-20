@@ -9,10 +9,12 @@ import '../../core/haptics/haptics.dart';
 import '../../core/motion/motion.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import '../../app/locale_controller.dart';
 import '../../domain/cleaning_mode.dart';
 import '../../domain/platform_models.dart';
 import '../../domain/session_progress.dart';
 import '../../domain/session_record.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/widgets/app_button.dart';
 import '../../shared/widgets/brand_mark.dart';
 import '../../shared/widgets/empty_state.dart';
@@ -31,6 +33,7 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final library = AppScope.of(context).library;
+    final l10n = context.l10n;
 
     return ListenableBuilder(
       listenable: library,
@@ -40,9 +43,9 @@ class HomeScreen extends StatelessWidget {
           body = EmptyState(
             key: const ValueKey('failed'),
             icon: Icons.error_outline_rounded,
-            title: "Couldn't read your library",
-            message: 'Something went wrong while looking through your photos and videos.',
-            actionLabel: 'Try again',
+            title: l10n.homeLoadFailedTitle,
+            message: l10n.homeLoadFailedMessage,
+            actionLabel: l10n.tryAgain,
             onAction: library.refresh,
           );
         } else if (!library.hasLoaded) {
@@ -52,11 +55,9 @@ class HomeScreen extends StatelessWidget {
           body = EmptyState(
             key: const ValueKey('empty'),
             icon: Icons.photo_library_outlined,
-            title: limited ? 'No media shared yet' : 'No photos or videos yet',
-            message: limited
-                ? "You've given GalSwipe access to selected items only, and none are selected."
-                : 'Photos and videos you take or save will show up here, ready to review.',
-            actionLabel: limited ? 'Choose items' : 'Refresh',
+            title: limited ? l10n.homeEmptyLimitedTitle : l10n.homeEmptyTitle,
+            message: limited ? l10n.homeEmptyLimitedMessage : l10n.homeEmptyMessage,
+            actionLabel: limited ? l10n.chooseItems : l10n.refresh,
             onAction: limited ? library.requestAccess : library.refresh,
           );
         } else {
@@ -99,7 +100,7 @@ Future<void> _startSession(BuildContext context, CleaningMode mode) async {
     deps.haptics.play(HapticEvent.reject);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('Everything in ${mode.title} has been reviewed')));
+      ..showSnackBar(SnackBar(content: Text(context.l10n.modeAllReviewed(mode.title(context.l10n)))));
     return;
   }
   if (paused != null) {
@@ -129,25 +130,26 @@ Future<bool?> _confirmReplacePaused(BuildContext context, SessionProgress paused
     builder: (context) {
       final c = AppColors.of(context);
       final text = Theme.of(context).textTheme;
+      final l10n = context.l10n;
       final selected = paused.queuedIds.length;
+      final pausedTitle = paused.title(l10n);
+      final modeTitle = mode.title(l10n);
       return SheetFrame(
         children: [
-          Text('You have a paused session', style: text.headlineSmall, textAlign: TextAlign.center),
+          Text(l10n.pausedSessionTitle, style: text.headlineSmall, textAlign: TextAlign.center),
           const SizedBox(height: 8),
           Text(
             selected == 0
-                ? 'You were cleaning ${paused.modeTitle}. Starting ${mode.title} will close it '
-                      '(everything you kept stays kept).'
-                : 'You were cleaning ${paused.modeTitle} and selected ${plural(selected, 'item')} to delete. '
-                      'Starting ${mode.title} will clear that selection. Nothing gets deleted.',
+                ? l10n.pausedSessionMessage(pausedTitle, modeTitle)
+                : l10n.pausedSessionMessageSelected(pausedTitle, l10n.itemCount(selected), modeTitle),
             style: text.bodyMedium?.copyWith(color: c.textSecondary),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),
-          AppButton(label: 'Continue ${paused.modeTitle}', onPressed: () => Navigator.of(context).pop(false)),
+          AppButton(label: l10n.continueMode(pausedTitle), onPressed: () => Navigator.of(context).pop(false)),
           const SizedBox(height: 10),
           AppButton(
-            label: 'Start ${mode.title} instead',
+            label: l10n.startModeInstead(modeTitle),
             variant: AppButtonVariant.secondary,
             onPressed: () => Navigator.of(context).pop(true),
           ),
@@ -166,26 +168,25 @@ Future<void> _confirmDiscard(BuildContext context, SessionProgress paused) async
     builder: (context) {
       final c = AppColors.of(context);
       final text = Theme.of(context).textTheme;
+      final l10n = context.l10n;
       return SheetFrame(
         children: [
-          Text('Close this session?', style: text.headlineSmall, textAlign: TextAlign.center),
+          Text(l10n.closeSessionTitle, style: text.headlineSmall, textAlign: TextAlign.center),
           const SizedBox(height: 8),
           Text(
-            selected == 0
-                ? 'Everything you kept stays kept. Unreviewed items will show up in future sessions.'
-                : 'Your selection of ${plural(selected, 'item')} will be cleared. Nothing gets deleted.',
+            selected == 0 ? l10n.closeSessionMessage : l10n.closeSessionMessageSelected(l10n.itemCount(selected)),
             style: text.bodyMedium?.copyWith(color: c.textSecondary),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),
           AppButton(
-            label: 'Close session',
+            label: l10n.closeSession,
             variant: AppButtonVariant.secondary,
             onPressed: () => Navigator.of(context).pop(true),
           ),
           const SizedBox(height: 4),
           AppButton(
-            label: 'Keep it',
+            label: l10n.keepIt,
             variant: AppButtonVariant.quiet,
             onPressed: () => Navigator.of(context).pop(false),
           ),
@@ -247,7 +248,6 @@ class _TopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final deps = AppScope.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 10, 8, 0),
       child: Row(
@@ -258,23 +258,16 @@ class _TopBar extends StatelessWidget {
           const Spacer(),
           IconCircleButton(
             icon: Icons.notifications_none_rounded,
-            label: 'Erinnerungen',
+            label: context.l10n.reminders,
             background: AppColors.of(context).surface,
             onPressed: () => ReminderSheet.show(context),
           ),
           const TrashShortcut(),
-          ListenableBuilder(
-            listenable: deps.theme,
-            builder: (context, _) => IconCircleButton(
-              icon: switch (deps.theme.mode) {
-                ThemeMode.dark => Icons.dark_mode_rounded,
-                ThemeMode.system => Icons.brightness_auto_rounded,
-                ThemeMode.light => Icons.light_mode_rounded,
-              },
-              label: 'Appearance',
-              background: AppColors.of(context).surface,
-              onPressed: () => _ThemeSheet.show(context),
-            ),
+          IconCircleButton(
+            icon: Icons.settings_outlined,
+            label: context.l10n.settings,
+            background: AppColors.of(context).surface,
+            onPressed: () => _SettingsSheet.show(context),
           ),
         ],
       ),
@@ -297,7 +290,7 @@ class _Loading extends StatelessWidget {
               .rotate(begin: -0.03, end: 0.03, duration: 700.ms, curve: Curves.easeInOut),
           const SizedBox(height: 18),
           Text(
-            'Gathering your photos...',
+            context.l10n.loadingLibrary,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: c.textSecondary),
           ),
         ],
@@ -316,6 +309,7 @@ class _Dashboard extends StatelessWidget {
     final deps = AppScope.of(context);
     final text = Theme.of(context).textTheme;
     final c = AppColors.of(context);
+    final l10n = context.l10n;
     final paused = library.pausedSession;
     final lastSession = deps.reviewStore.lastSession;
     final reduced = Motion.reduced(context);
@@ -340,9 +334,9 @@ class _Dashboard extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(_greeting(), style: text.labelLarge?.copyWith(color: c.textSecondary)),
+                    Text(_greeting(l10n), style: text.labelLarge?.copyWith(color: c.textSecondary)),
                     const SizedBox(height: 4),
-                    Text("Let's tidy up\nyour gallery.", style: text.displaySmall),
+                    Text(l10n.homeHeadline, style: text.displaySmall),
                   ],
                 ),
                 0,
@@ -393,7 +387,7 @@ class _Dashboard extends StatelessWidget {
                 _LimitedAccessNote(onManage: library.requestAccess),
               ],
               const SizedBox(height: 30),
-              rise(const _SectionTitle('Quick filters'), 3),
+              rise(_SectionTitle(l10n.quickFilters), 3),
               const SizedBox(height: 12),
             ],
           ),
@@ -421,7 +415,9 @@ class _Dashboard extends StatelessWidget {
         if (albums.isNotEmpty) ...[
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(20, 32, 20, 12),
-            sliver: SliverToBoxAdapter(child: rise(_SectionTitle('Albums', trailing: formatCount(albums.length)), 8)),
+            sliver: SliverToBoxAdapter(
+              child: rise(_SectionTitle(l10n.albums, trailing: formatCount(albums.length)), 8),
+            ),
           ),
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -467,12 +463,12 @@ class _Dashboard extends StatelessWidget {
     );
   }
 
-  static String _greeting() {
+  static String _greeting(AppLocalizations l10n) {
     final hour = DateTime.now().hour;
-    if (hour < 5) return 'Up late?';
-    if (hour < 12) return 'Good morning';
-    if (hour < 17) return 'Good afternoon';
-    return 'Good evening';
+    if (hour < 5) return l10n.greetingLate;
+    if (hour < 12) return l10n.greetingMorning;
+    if (hour < 17) return l10n.greetingAfternoon;
+    return l10n.greetingEvening;
   }
 
   Future<void> _confirmReset(BuildContext context) async {
@@ -482,24 +478,25 @@ class _Dashboard extends StatelessWidget {
       builder: (context) {
         final c = AppColors.of(context);
         final text = Theme.of(context).textTheme;
+        final l10n = context.l10n;
         return SheetFrame(
           children: [
-            Text('Start fresh?', style: text.headlineSmall, textAlign: TextAlign.center),
+            Text(l10n.resetTitle, style: text.headlineSmall, textAlign: TextAlign.center),
             const SizedBox(height: 8),
             Text(
-              "Items you've already kept will show up again in future sessions. Nothing is deleted.",
+              l10n.resetMessage,
               style: text.bodyMedium?.copyWith(color: c.textSecondary),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
             AppButton(
-              label: 'Reset review history',
+              label: l10n.resetHistory,
               variant: AppButtonVariant.secondary,
               onPressed: () => Navigator.of(context).pop(true),
             ),
             const SizedBox(height: 4),
             AppButton(
-              label: 'Cancel',
+              label: l10n.cancel,
               variant: AppButtonVariant.quiet,
               onPressed: () => Navigator.of(context).pop(false),
             ),
@@ -554,10 +551,10 @@ class _LimitedAccessNote extends StatelessWidget {
         children: [
           Icon(Icons.lock_outline_rounded, size: 20, color: c.orange),
           const SizedBox(width: 12),
-          Expanded(child: Text('GalSwipe can only see the items you selected.', style: text.bodySmall)),
+          Expanded(child: Text(context.l10n.limitedAccessNote, style: text.bodySmall)),
           TextButton(
             onPressed: () => unawaited(onManage()),
-            child: Text('Change', style: text.labelLarge?.copyWith(color: c.orange)),
+            child: Text(context.l10n.change, style: text.labelLarge?.copyWith(color: c.orange)),
           ),
         ],
       ),
@@ -578,14 +575,11 @@ class _ReviewedNote extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Text(
-            '${plural(count, 'item')} you already kept are skipped.',
-            style: text.bodySmall?.copyWith(color: c.textTertiary),
-          ),
+          child: Text(context.l10n.keptSkipped(count), style: text.bodySmall?.copyWith(color: c.textTertiary)),
         ),
         TextButton(
           onPressed: onReset,
-          child: Text('Reset', style: text.labelMedium?.copyWith(color: c.textSecondary)),
+          child: Text(context.l10n.reset, style: text.labelMedium?.copyWith(color: c.textSecondary)),
         ),
       ],
     );
@@ -602,6 +596,7 @@ class _LastSession extends StatelessWidget {
     final c = AppColors.of(context);
     final text = Theme.of(context).textTheme;
     final freed = record.deleted > 0;
+    final l10n = context.l10n;
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -623,12 +618,12 @@ class _LastSession extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Last session · ${formatRelativeDay(record.finishedAt)}', style: text.bodySmall),
+                Text(l10n.lastSession(formatRelativeDay(l10n, record.finishedAt)), style: text.bodySmall),
                 const SizedBox(height: 2),
                 Text(
                   freed
-                      ? '${formatBytes(record.bytesFreed)} freed from ${plural(record.reviewed, 'item')}'
-                      : '${plural(record.reviewed, 'item')} reviewed',
+                      ? l10n.lastSessionFreed(formatBytes(record.bytesFreed), l10n.itemCount(record.reviewed))
+                      : l10n.lastSessionReviewed(l10n.itemCount(record.reviewed)),
                   style: text.titleSmall?.tabular,
                 ),
               ],
@@ -640,43 +635,73 @@ class _LastSession extends StatelessWidget {
   }
 }
 
-abstract final class _ThemeSheet {
+// Appearance and language
+abstract final class _SettingsSheet {
   static Future<void> show(BuildContext context) {
-    final controller = AppScope.of(context).theme;
+    final deps = AppScope.of(context);
     return showModalBottomSheet<void>(
       context: context,
       useSafeArea: true,
+      isScrollControlled: true,
       builder: (context) {
         final text = Theme.of(context).textTheme;
         return ListenableBuilder(
-          listenable: controller,
-          builder: (context, _) => SheetFrame(
-            children: [
-              Text('Appearance', style: text.headlineSmall, textAlign: TextAlign.center),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  for (final (mode, icon, label) in const [
-                    (ThemeMode.light, Icons.light_mode_rounded, 'Light'),
-                    (ThemeMode.dark, Icons.dark_mode_rounded, 'Dark'),
-                    (ThemeMode.system, Icons.brightness_auto_rounded, 'System'),
-                  ])
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 5),
-                        child: _ThemeOption(
-                          icon: icon,
-                          label: label,
-                          selected: controller.mode == mode,
-                          onTap: () => controller.mode = mode,
+          listenable: Listenable.merge([deps.theme, deps.locale]),
+          builder: (context, _) {
+            final l10n = context.l10n;
+            return SheetFrame(
+              children: [
+                Text(l10n.settings, style: text.headlineSmall, textAlign: TextAlign.center),
+                const SizedBox(height: 20),
+                Text(l10n.appearance, style: text.titleSmall),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    for (final (mode, icon, label) in [
+                      (ThemeMode.light, Icons.light_mode_rounded, l10n.themeLight),
+                      (ThemeMode.dark, Icons.dark_mode_rounded, l10n.themeDark),
+                      (ThemeMode.system, Icons.brightness_auto_rounded, l10n.themeSystem),
+                    ])
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 5),
+                          child: _ThemeOption(
+                            icon: icon,
+                            label: label,
+                            selected: deps.theme.mode == mode,
+                            onTap: () => deps.theme.mode = mode,
+                          ),
                         ),
                       ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 16),
-            ],
-          ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                Text(l10n.language, style: text.titleSmall),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    for (final (language, icon) in const [
+                      (AppLanguage.system, Icons.phone_android_rounded),
+                      (AppLanguage.german, Icons.translate_rounded),
+                      (AppLanguage.english, Icons.translate_rounded),
+                    ])
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 5),
+                          child: _ThemeOption(
+                            icon: icon,
+                            label: language.nativeName ?? l10n.languageSystem,
+                            selected: deps.locale.language == language,
+                            onTap: () => deps.locale.language = language,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+              ],
+            );
+          },
         );
       },
     );

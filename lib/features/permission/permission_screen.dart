@@ -8,6 +8,7 @@ import '../../core/theme/app_colors.dart';
 import '../../domain/platform_models.dart';
 import '../../shared/widgets/app_button.dart';
 import 'swipe_demo.dart';
+import '../../l10n/l10n.dart';
 
 class PermissionScreen extends StatefulWidget {
   const PermissionScreen({super.key});
@@ -43,16 +44,11 @@ class _PermissionScreenState extends State<PermissionScreen> {
       listenable: library,
       builder: (context, _) {
         final access = library.access;
+        final l10n = context.l10n;
         final (String button, String? problem) = switch (access) {
-          MediaAccess.permanentlyDenied => (
-            'Open settings',
-            'Access is turned off. In Settings, open Permissions, then Photos and videos, and choose Allow.',
-          ),
-          MediaAccess.denied => (
-            'Allow access',
-            "GalSwipe can't show anything to review without access to your photos and videos.",
-          ),
-          _ => ('Allow access', null),
+          MediaAccess.permanentlyDenied => (l10n.openSettings, l10n.permissionDeniedForever),
+          MediaAccess.denied => (l10n.allowAccess, l10n.permissionDenied),
+          _ => (l10n.allowAccess, null),
         };
 
         return Scaffold(
@@ -69,16 +65,13 @@ class _PermissionScreenState extends State<PermissionScreen> {
                         const Spacer(flex: 3),
                         const Center(child: SwipeDemo()),
                         const Spacer(flex: 2),
-                        Text('Swipe through\nyour gallery.', style: text.displaySmall),
+                        Text(l10n.permissionHeadline, style: text.displaySmall),
                         const SizedBox(height: 12),
-                        Text(
-                          "Keep what matters. Clear out what doesn't.",
-                          style: text.bodyLarge?.copyWith(color: c.textSecondary),
-                        ),
+                        Text(l10n.permissionTagline, style: text.bodyLarge?.copyWith(color: c.textSecondary)),
                         const SizedBox(height: 28),
-                        const _GestureHint(icon: Icons.arrow_forward_rounded, label: 'Swipe right to keep'),
-                        const _GestureHint(icon: Icons.arrow_back_rounded, label: 'Swipe left to delete'),
-                        const _GestureHint(icon: Icons.arrow_downward_rounded, label: 'Pull down to undo'),
+                        _GestureHint(icon: Icons.arrow_forward_rounded, label: l10n.hintSwipeRight),
+                        _GestureHint(icon: Icons.arrow_back_rounded, label: l10n.hintSwipeLeft),
+                        _GestureHint(icon: Icons.arrow_downward_rounded, label: l10n.hintPullDown),
                         const Spacer(),
                         const SizedBox(height: 24),
                         Row(
@@ -86,13 +79,7 @@ class _PermissionScreenState extends State<PermissionScreen> {
                           children: [
                             Icon(Icons.lock_outline_rounded, size: 18, color: c.textSecondary),
                             const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                'Your media stays on your device. Access is only used to show your photos and '
-                                'videos here, and nothing is deleted until you confirm.',
-                                style: text.bodySmall,
-                              ),
-                            ),
+                            Expanded(child: Text(l10n.privacyNote, style: text.bodySmall)),
                           ],
                         ),
                         AnimatedSize(

@@ -173,7 +173,7 @@ class SessionController extends ChangeNotifier {
 
   SessionProgress snapshot() => SessionProgress(
     modeId: mode.id,
-    modeTitle: mode.title,
+    modeTitle: mode.albumName ?? mode.id,
     queuedIds: [for (final i in queue.items) i.id],
     reviewed: reviewedCount,
     kept: keptCount,

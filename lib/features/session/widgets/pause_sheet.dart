@@ -4,6 +4,7 @@ import '../../../core/format/formatters.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../queue/confirmation_sheet.dart';
+import '../../../l10n/l10n.dart';
 
 enum PauseChoice { saveAndExit, review, keepSwiping }
 
@@ -15,6 +16,7 @@ abstract final class PauseSheet {
       builder: (context) {
         final c = AppColors.of(context);
         final text = Theme.of(context).textTheme;
+        final l10n = context.l10n;
         return SheetFrame(
           children: [
             Center(
@@ -26,33 +28,32 @@ abstract final class PauseSheet {
               ),
             ),
             const SizedBox(height: 18),
-            Text('Take a break?', style: text.headlineSmall, textAlign: TextAlign.center),
+            Text(l10n.pauseTitle, style: text.headlineSmall, textAlign: TextAlign.center),
             const SizedBox(height: 8),
             Text(
               selected == 0
-                  ? 'Your progress is saved. Pick up right where you left off from the home screen.'
-                  : 'Your progress is saved, including the ${plural(selected, 'item')} (${formatBytes(bytes)}) '
-                        'you selected. Nothing is deleted until you confirm.',
+                  ? l10n.pauseMessage
+                  : l10n.pauseMessageSelected(l10n.itemCount(selected), formatBytes(bytes)),
               style: text.bodyMedium?.copyWith(color: c.textSecondary),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
             AppButton(
-              label: 'Save and continue later',
+              label: l10n.saveAndContinueLater,
               icon: Icons.bookmark_rounded,
               onPressed: () => Navigator.of(context).pop(PauseChoice.saveAndExit),
             ),
             if (selected > 0) ...[
               const SizedBox(height: 10),
               AppButton(
-                label: 'Review and delete now',
+                label: l10n.reviewAndDeleteNow,
                 variant: AppButtonVariant.secondary,
                 onPressed: () => Navigator.of(context).pop(PauseChoice.review),
               ),
             ],
             const SizedBox(height: 4),
             AppButton(
-              label: 'Keep swiping',
+              label: l10n.keepSwiping,
               variant: AppButtonVariant.quiet,
               onPressed: () => Navigator.of(context).pop(PauseChoice.keepSwiping),
             ),

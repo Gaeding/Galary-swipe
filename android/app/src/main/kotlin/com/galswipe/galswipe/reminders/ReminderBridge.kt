@@ -52,6 +52,11 @@ class ReminderBridge(
 
             "scheduleTest" -> result.success(manager.scheduleTest())
 
+            "setLanguage" -> {
+                manager.setLanguage(call.argument<String>("language") ?: "")
+                result.success(null)
+            }
+
             "requestNotificationPermission" -> requestNotificationPermission(result)
 
             "takeOpenRequest" -> {

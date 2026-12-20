@@ -1,5 +1,10 @@
-// Formatting helpers. Didn't want to pull in intl just for these.
+// Formatting helpers. Numbers and dates follow Intl.defaultLocale, which the app
+// sets from the active language (see GalSwipeApp). Words come from AppLocalizations.
 library;
+
+import 'package:intl/intl.dart';
+
+import '../../l10n/app_localizations.dart';
 
 // decimal units (1000), same as Android's storage settings
 String formatBytes(int bytes) {
@@ -17,22 +22,17 @@ String formatBytes(int bytes) {
     size /= 1000;
     unit++;
   }
-  // no decimals below 1 MB
+  // no decimals below 1 MB, one below 10 (dropped when it's .0)
   if (unit <= 1) return (value: size.round().toString(), unit: units[unit]);
-  final text = size < 10 ? size.toStringAsFixed(1) : size.round().toString();
-  return (value: text.endsWith('.0') ? text.substring(0, text.length - 2) : text, unit: units[unit]);
+  final rounded = size < 10 ? (size * 10).round() / 10 : size.roundToDouble();
+  final format = NumberFormat.decimalPattern()
+    ..minimumFractionDigits = 0
+    ..maximumFractionDigits = 1;
+  return (value: format.format(rounded), unit: units[unit]);
 }
 
-/// 12480 -> "12,480".
-String formatCount(int value) {
-  final digits = value.abs().toString();
-  final buffer = StringBuffer(value < 0 ? '-' : '');
-  for (var i = 0; i < digits.length; i++) {
-    if (i > 0 && (digits.length - i) % 3 == 0) buffer.write(',');
-    buffer.write(digits[i]);
-  }
-  return buffer.toString();
-}
+/// 12480 -> "12,480" (English), "12.480" (German).
+String formatCount(int value) => NumberFormat.decimalPattern().format(value);
 
 /// "0:42", "12:03", "1:02:33".
 String formatDuration(Duration duration) {
@@ -45,37 +45,32 @@ String formatDuration(Duration duration) {
   return '$minutes:$ss';
 }
 
-const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/// "Mar 12" / "12. März", with the year if it isn't this year.
+String formatDay(DateTime date, {DateTime? now}) {
+  final thisYear = date.year == (now ?? DateTime.now()).year;
+  return (thisYear ? DateFormat.MMMd() : DateFormat.yMMMd()).format(date);
+}
 
-/// "Today", "Yesterday", "12 Mar", or "12 Mar 2023" for other years.
-String formatDate(DateTime date, {DateTime? now}) {
+/// "Today", "Yesterday", or a calendar date.
+String formatDate(AppLocalizations l10n, DateTime date, {DateTime? now}) {
   final today = _day(now ?? DateTime.now());
-  final day = _day(date);
-  final diff = today.difference(day).inDays;
-  if (diff == 0) return 'Today';
-  if (diff == 1) return 'Yesterday';
-  final base = '${date.day} ${_months[date.month - 1]}';
-  return date.year == today.year ? base : '$base ${date.year}';
+  final diff = today.difference(_day(date)).inDays;
+  if (diff == 0) return l10n.today;
+  if (diff == 1) return l10n.yesterday;
+  return formatDay(date, now: now);
 }
 
 /// "Today", "Yesterday", "3 days ago", then a calendar date.
-String formatRelativeDay(DateTime date, {DateTime? now}) {
+String formatRelativeDay(AppLocalizations l10n, DateTime date, {DateTime? now}) {
   final today = _day(now ?? DateTime.now());
   final diff = today.difference(_day(date)).inDays;
-  if (diff <= 0) return 'Today';
-  if (diff == 1) return 'Yesterday';
-  if (diff < 7) return '$diff days ago';
-  return formatDate(date, now: now);
+  if (diff <= 0) return l10n.today;
+  if (diff == 1) return l10n.yesterday;
+  if (diff < 7) return l10n.daysAgo(diff);
+  return formatDate(l10n, date, now: now);
 }
 
-String formatTime(DateTime date) {
-  final h = date.hour.toString().padLeft(2, '0');
-  final m = date.minute.toString().padLeft(2, '0');
-  return '$h:$m';
-}
-
-/// "1 photo", "3 videos".
-String plural(int count, String singular, [String? pluralForm]) =>
-    '${formatCount(count)} ${count == 1 ? singular : (pluralForm ?? '${singular}s')}';
+/// "19:00" (German), "7:00 PM" (English).
+String formatTime(DateTime date) => DateFormat.jm().format(date);
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);

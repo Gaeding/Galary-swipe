@@ -10,6 +10,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/app_button.dart';
 import '../session/session_controller.dart';
+import '../../l10n/l10n.dart';
 
 class SessionCompleteView extends StatelessWidget {
   const SessionCompleteView({
@@ -47,6 +48,7 @@ class SessionCompleteView extends StatelessWidget {
 
         final freedState = !hasSelection && freed > 0;
         final reduced = Motion.reduced(context);
+        final l10n = context.l10n;
 
         final content = LayoutBuilder(
           builder: (context, constraints) => SingleChildScrollView(
@@ -79,33 +81,31 @@ class SessionCompleteView extends StatelessWidget {
                         _SelectionPanel(session: session),
                         const SizedBox(height: 20),
                         AppButton(
-                          label: supportsTrash
-                              ? 'Move ${plural(queue.length, 'item')} to Trash'
-                              : 'Delete ${plural(queue.length, 'item')}',
+                          label: supportsTrash ? l10n.moveItemsToTrash(queue.length) : l10n.deleteItems(queue.length),
                           variant: AppButtonVariant.destructive,
                           busy: busy,
                           onPressed: onTrash,
                         ),
                         const SizedBox(height: 10),
                         AppButton(
-                          label: 'Review selection',
+                          label: l10n.reviewSelection,
                           variant: AppButtonVariant.secondary,
                           onPressed: busy ? null : onReview,
                         ),
                         const SizedBox(height: 4),
                         if (canResume)
-                          AppButton(label: 'Keep swiping', variant: AppButtonVariant.quiet, onPressed: onResume),
+                          AppButton(label: l10n.keepSwiping, variant: AppButtonVariant.quiet, onPressed: onResume),
                         AppButton(
-                          label: 'Save for later',
+                          label: l10n.saveForLater,
                           variant: AppButtonVariant.quiet,
                           onPressed: busy ? null : onDone,
                         ),
                       ] else ...[
-                        AppButton(label: 'Done', onPressed: onDone),
+                        AppButton(label: l10n.done, onPressed: onDone),
                         if (freedState && onOpenTrash != null) ...[
                           const SizedBox(height: 4),
                           AppButton(
-                            label: 'Open Recently deleted',
+                            label: l10n.openRecentlyDeleted,
                             icon: Icons.restore_from_trash_rounded,
                             variant: AppButtonVariant.quiet,
                             onPressed: onOpenTrash,
@@ -113,7 +113,7 @@ class SessionCompleteView extends StatelessWidget {
                         ],
                         if (canResume) ...[
                           const SizedBox(height: 4),
-                          AppButton(label: 'Keep swiping', variant: AppButtonVariant.quiet, onPressed: onResume),
+                          AppButton(label: l10n.keepSwiping, variant: AppButtonVariant.quiet, onPressed: onResume),
                         ],
                       ],
                       const SizedBox(height: 24),
@@ -202,14 +202,15 @@ class _Headline extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     final text = Theme.of(context).textTheme;
-    final title = canResume ? 'Your selection' : 'Session complete';
+    final l10n = context.l10n;
+    final title = canResume ? l10n.yourSelection : l10n.sessionComplete;
     final String message;
     if (session.queue.isNotEmpty) {
-      message = 'Nothing has been deleted yet. Review your selection, then free up the space.';
+      message = l10n.selectionPendingMessage;
     } else if (session.reviewedCount == 0) {
-      message = "You haven't reviewed anything in this session.";
+      message = l10n.nothingReviewedMessage;
     } else {
-      message = 'You kept everything you reviewed.';
+      message = l10n.keptEverythingMessage;
     }
     return Column(
       children: [
@@ -259,12 +260,10 @@ class _FreedHeadline extends StatelessWidget {
           },
         ),
         const SizedBox(height: 10),
-        Text('freed', style: text.titleMedium?.copyWith(color: c.keep)),
+        Text(context.l10n.freed, style: text.titleMedium?.copyWith(color: c.keep)),
         const SizedBox(height: 12),
         Text(
-          supportsTrash
-              ? "${plural(count, 'item')} moved to Trash. They'll be removed for good after 30 days."
-              : '${plural(count, 'item')} deleted.',
+          supportsTrash ? context.l10n.movedToTrashNote(count) : context.l10n.deletedNote(count),
           style: text.bodyMedium?.copyWith(color: c.textSecondary),
           textAlign: TextAlign.center,
         ),
@@ -281,6 +280,7 @@ class _StatsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
+    final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 18),
       decoration: BoxDecoration(
@@ -289,15 +289,15 @@ class _StatsRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: _Stat(value: session.reviewedCount, label: 'reviewed'),
+            child: _Stat(value: session.reviewedCount, label: l10n.statReviewed),
           ),
           Expanded(
-            child: _Stat(value: session.keptCount, label: 'kept'),
+            child: _Stat(value: session.keptCount, label: l10n.statKept),
           ),
           Expanded(
             child: session.deletedCount > 0 && session.queue.isEmpty
-                ? _Stat(value: session.deletedCount, label: 'deleted')
-                : _Stat(value: session.queue.length, label: 'selected', accent: c.delete),
+                ? _Stat(value: session.deletedCount, label: l10n.statDeleted)
+                : _Stat(value: session.queue.length, label: l10n.statSelected, accent: c.delete),
           ),
         ],
       ),
@@ -351,8 +351,8 @@ class _SelectionPanel extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final queue = session.queue;
     final kinds = [
-      if (queue.photoCount > 0) plural(queue.photoCount, 'photo'),
-      if (queue.videoCount > 0) plural(queue.videoCount, 'video'),
+      if (queue.photoCount > 0) context.l10n.photoCount(queue.photoCount),
+      if (queue.videoCount > 0) context.l10n.videoCount(queue.videoCount),
     ].join('  ·  ');
     final parts = byteParts(queue.bytes);
 
@@ -365,7 +365,7 @@ class _SelectionPanel extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Ready to free up', style: text.labelMedium?.copyWith(color: c.textSecondary)),
+                Text(context.l10n.readyToFreeUp, style: text.labelMedium?.copyWith(color: c.textSecondary)),
                 const SizedBox(height: 4),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.baseline,

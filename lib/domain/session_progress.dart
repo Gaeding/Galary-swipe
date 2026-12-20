@@ -1,5 +1,8 @@
 import 'package:flutter/foundation.dart';
 
+import '../l10n/app_localizations.dart';
+import 'cleaning_mode.dart';
+
 // Saved on pause (or when the app gets killed) so a session can be resumed.
 // Kept ids are stored separately in ReviewStore, this is just the queue + counts.
 @immutable
@@ -27,7 +30,11 @@ class SessionProgress {
   );
 
   final String modeId;
+
+  // album name for album sessions, fixed modes are looked up by id (see title)
   final String modeTitle;
+
+  String title(AppLocalizations l10n) => CleaningMode.titleForId(modeId, l10n) ?? modeTitle;
 
   final List<int> queuedIds;
   final int reviewed;
