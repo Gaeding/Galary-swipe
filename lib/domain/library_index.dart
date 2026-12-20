@@ -12,14 +12,22 @@ class LibraryIndex {
     required Int64List sizes,
     required Uint8List flags,
     Int64List? albums,
+    Int64List? added,
     Map<int, String> albumNames = const {},
   }) {
     var count = [ids.length, sizes.length, flags.length].reduce((a, b) => a < b ? a : b);
     if (albums != null && albums.length < count) count = albums.length;
+    if (added != null && added.length < count) count = added.length;
     return LibraryIndex(
       List<MediaRef>.generate(
         count,
-        (i) => MediaRef(id: ids[i], sizeBytes: sizes[i], flags: flags[i], albumId: albums?[i] ?? 0),
+        (i) => MediaRef(
+          id: ids[i],
+          sizeBytes: sizes[i],
+          flags: flags[i],
+          albumId: albums?[i] ?? 0,
+          addedAt: added?[i] ?? 0,
+        ),
         growable: false,
       ),
       albumNames: albumNames,

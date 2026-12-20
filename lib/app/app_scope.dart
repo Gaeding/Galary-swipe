@@ -5,6 +5,7 @@ import '../data/media_repository.dart';
 import '../data/review_store.dart';
 import '../domain/platform_models.dart';
 import '../features/library/library_controller.dart';
+import '../features/reminders/reminder_controller.dart';
 import 'theme_controller.dart';
 
 class AppDependencies {
@@ -15,6 +16,7 @@ class AppDependencies {
     required this.haptics,
     required this.library,
     required this.theme,
+    required this.reminders,
   });
 
   final DeviceCapabilities capabilities;
@@ -23,6 +25,7 @@ class AppDependencies {
   final Haptics haptics;
   final LibraryController library;
   final ThemeController theme;
+  final ReminderController reminders;
 }
 
 // Plain InheritedWidget. Services never change after startup so there's

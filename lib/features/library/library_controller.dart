@@ -53,6 +53,8 @@ class LibraryController extends ChangeNotifier with WidgetsBindingObserver {
   bool _requesting = false;
   bool _suspended = false;
   int _refreshGeneration = 0;
+  DateTime? _indexLoadedAt;
+  CleaningMode? _newPhotosMode;
 
   MediaAccess get access => _access;
   LibraryStatus get status => _status;
@@ -62,6 +64,24 @@ class LibraryController extends ChangeNotifier with WidgetsBindingObserver {
 
   List<CleaningMode> get albums => _albums;
 
+  // the reminder round, null until reminders were switched on once
+  CleaningMode? get newPhotosMode => _newPhotosMode;
+
+  // when the current index was queried. A finished reminder round starts the next one from here,
+  // anything added later wasn't in that round's list.
+  DateTime? get indexLoadedAt => _indexLoadedAt;
+
+  set newPhotosSince(DateTime? since) {
+    final current = _newPhotosMode;
+    if (since == null ? current == null : current != null && _newPhotosSinceValue == since) return;
+    _newPhotosSinceValue = since;
+    _newPhotosMode = since == null ? null : CleaningMode.newSince(since);
+    if (hasLoaded) _recompute();
+    notifyListeners();
+  }
+
+  DateTime? _newPhotosSinceValue;
+
   SessionProgress? get pausedSession => _reviewStore.progress;
 
   ModeSummary summary(CleaningMode mode) => _summaries[mode.id] ?? ModeSummary.zero;
@@ -70,6 +90,7 @@ class LibraryController extends ChangeNotifier with WidgetsBindingObserver {
   List<MediaRef> preview(CleaningMode mode) => _previews[mode.id] ?? const [];
 
   CleaningMode? modeById(String id) {
+    if (id == CleaningMode.newPhotosId) return _newPhotosMode ?? CleaningMode.photos;
     for (final m in CleaningMode.values) {
       if (m.id == id) return m;
     }
@@ -113,9 +134,11 @@ class LibraryController extends ChangeNotifier with WidgetsBindingObserver {
       notifyListeners();
     }
     try {
+      final queriedAt = DateTime.now();
       final index = await _repository.loadIndex();
       if (generation != _refreshGeneration) return;
       _index = index;
+      _indexLoadedAt = queriedAt;
       _recompute();
       _status = LibraryStatus.ready;
     } on Object catch (e) {
@@ -188,7 +211,7 @@ class LibraryController extends ChangeNotifier with WidgetsBindingObserver {
   void _recompute() {
     const previewCount = 4;
     final albumModes = {for (final e in _index.albumNames.entries) e.key: CleaningMode.album(e.key, e.value)};
-    final modes = [...CleaningMode.values];
+    final modes = [...CleaningMode.values, ?_newPhotosMode];
     final counts = <String, List<int>>{
       for (final m in modes) m.id: [0, 0, 0],
     };

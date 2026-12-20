@@ -52,6 +52,8 @@ class _SessionScreenState extends State<SessionScreen> with TickerProviderStateM
     reviewStore: _deps.reviewStore,
     resumeFrom: widget.resume,
   );
+  // a finished reminder round starts the next one from when this list was built
+  DateTime? _roundCutoff;
   late final SwipeController _swipe = SwipeController(vsync: this, haptics: _deps.haptics);
   final VideoSlot _video = VideoSlot();
   final GlobalKey<SwipeDeckState> _deck = GlobalKey();
@@ -68,6 +70,7 @@ class _SessionScreenState extends State<SessionScreen> with TickerProviderStateM
     if (_initialized) return;
     _initialized = true;
     _deps.library.suspended = true;
+    if (widget.mode.id == CleaningMode.newPhotosId) _roundCutoff = _deps.library.indexLoadedAt;
     _session.addListener(_onSessionChanged);
     _session.queue.addListener(_autosave);
     WidgetsBinding.instance.addObserver(this);
@@ -84,7 +87,8 @@ class _SessionScreenState extends State<SessionScreen> with TickerProviderStateM
       // popped by something else, still save
       final session = _session;
       final deps = _deps;
-      scheduleMicrotask(() => _persist(deps, session));
+      final cutoff = _roundCutoff;
+      scheduleMicrotask(() => _persist(deps, session, cutoff));
     }
     _video.dispose();
     _swipe.dispose();
@@ -147,11 +151,12 @@ class _SessionScreenState extends State<SessionScreen> with TickerProviderStateM
     _finished = true;
     final deps = _deps;
     final session = _session;
+    final cutoff = _roundCutoff;
     Navigator.of(context).pop();
-    await _persist(deps, session);
+    await _persist(deps, session, cutoff);
   }
 
-  static Future<void> _persist(AppDependencies deps, SessionController session) async {
+  static Future<void> _persist(AppDependencies deps, SessionController session, DateTime? roundCutoff) async {
     deps.library.suspended = false;
     final done = session.isComplete && session.queue.isEmpty;
     if (done) {
@@ -170,6 +175,7 @@ class _SessionScreenState extends State<SessionScreen> with TickerProviderStateM
       );
     }
     await deps.reviewStore.flush();
+    if (done && roundCutoff != null) await deps.reminders.completeRound(roundCutoff);
     await deps.library.onSessionFinished();
   }
 

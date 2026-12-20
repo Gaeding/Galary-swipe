@@ -12,9 +12,11 @@ import 'core/haptics/haptics.dart';
 import 'data/media_repository.dart';
 import 'data/review_store.dart';
 import 'features/library/library_controller.dart';
+import 'features/reminders/reminder_controller.dart';
 import 'platform/media_store_api.dart';
 import 'platform/media_thumbnail.dart';
 import 'platform/permissions_api.dart';
+import 'platform/reminder_api.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -40,6 +42,9 @@ Future<void> main() async {
   final reviewStore = await ReviewStore.open(capabilities.filesDir);
   final repository = MediaRepository(mediaStore);
   final library = LibraryController(permissions: PermissionsApi(), repository: repository, reviewStore: reviewStore);
+  final reminders = ReminderController(ReminderApi());
+  // the "new photos" round follows the reminder's start date
+  reminders.addListener(() => library.newPhotosSince = reminders.state.since);
 
   runApp(
     GalSwipeApp(
@@ -50,10 +55,12 @@ Future<void> main() async {
         haptics: Haptics(),
         library: library,
         theme: ThemeController(reviewStore),
+        reminders: reminders,
       ),
     ),
   );
 
+  unawaited(reminders.start());
   unawaited(library.start());
 }
 

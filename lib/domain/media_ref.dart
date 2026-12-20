@@ -12,7 +12,7 @@ abstract final class MediaFlags {
 
 @immutable
 class MediaRef {
-  const MediaRef({required this.id, required this.sizeBytes, required this.flags, this.albumId = 0});
+  const MediaRef({required this.id, required this.sizeBytes, required this.flags, this.albumId = 0, this.addedAt = 0});
 
   final int id;
   final int sizeBytes;
@@ -20,6 +20,10 @@ class MediaRef {
 
   // bucket id (Camera, WhatsApp Images, ...)
   final int albumId;
+
+  // seconds since epoch, when the file showed up on the phone (MediaStore DATE_ADDED).
+  // 0 = unknown. Reminder rounds pick photos by this.
+  final int addedAt;
 
   MediaKind get kind => isVideo ? MediaKind.video : MediaKind.photo;
   bool get isVideo => flags & MediaFlags.video != 0;
