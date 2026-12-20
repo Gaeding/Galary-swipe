@@ -353,7 +353,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeEmptyLimitedMessage.
   ///
   /// In en, this message translates to:
-  /// **'You\'ve given GalSwipe access to selected items only, and none are selected.'**
+  /// **'You\'ve given Galary-Swipe access to selected items only, and none are selected.'**
   String get homeEmptyLimitedMessage;
 
   /// No description provided for @homeEmptyMessage.
@@ -509,7 +509,7 @@ abstract class AppLocalizations {
   /// No description provided for @limitedAccessNote.
   ///
   /// In en, this message translates to:
-  /// **'GalSwipe can only see the items you selected.'**
+  /// **'Galary-Swipe can only see the items you selected.'**
   String get limitedAccessNote;
 
   /// No description provided for @keptSkipped.
@@ -1067,7 +1067,7 @@ abstract class AppLocalizations {
   /// No description provided for @permissionDenied.
   ///
   /// In en, this message translates to:
-  /// **'GalSwipe can\'t show anything to review without access to your photos and videos.'**
+  /// **'Galary-Swipe can\'t show anything to review without access to your photos and videos.'**
   String get permissionDenied;
 
   /// No description provided for @permissionHeadline.
@@ -1187,7 +1187,7 @@ abstract class AppLocalizations {
   /// No description provided for @trashEmptyMessage.
   ///
   /// In en, this message translates to:
-  /// **'Things you delete with GalSwipe wait here for 30 days, so you can always change your mind.'**
+  /// **'Things you delete with Galary-Swipe wait here for 30 days, so you can always change your mind.'**
   String get trashEmptyMessage;
 
   /// No description provided for @clearSelection.
@@ -1337,7 +1337,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderSheetIntro.
   ///
   /// In en, this message translates to:
-  /// **'GalSwipe checks in regularly and shows you every photo added since the last round: camera, screenshots, WhatsApp, downloads.'**
+  /// **'Galary-Swipe checks in regularly and shows you every photo added since the last round: camera, screenshots, WhatsApp, downloads.'**
   String get reminderSheetIntro;
 
   /// No description provided for @remindersOn.

@@ -24,7 +24,7 @@ class GalSwipeApp extends StatelessWidget {
       child: ListenableBuilder(
         listenable: Listenable.merge([dependencies.theme, dependencies.locale]),
         builder: (context, _) => MaterialApp(
-          title: 'GalSwipe',
+          title: 'Galary-Swipe',
           debugShowCheckedModeBanner: false,
           theme: _light,
           darkTheme: _dark,

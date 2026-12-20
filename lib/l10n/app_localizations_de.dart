@@ -174,7 +174,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get homeEmptyLimitedMessage =>
-      'Du hast GalSwipe nur Zugriff auf ausgewählte Dateien gegeben, und keine ist ausgewählt.';
+      'Du hast Galary-Swipe nur Zugriff auf ausgewählte Dateien gegeben, und keine ist ausgewählt.';
 
   @override
   String get homeEmptyMessage => 'Fotos und Videos, die du aufnimmst oder speicherst, erscheinen hier zum Durchsehen.';
@@ -265,7 +265,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get resetHistory => 'Verlauf zurücksetzen';
 
   @override
-  String get limitedAccessNote => 'GalSwipe sieht nur die Dateien, die du ausgewählt hast.';
+  String get limitedAccessNote => 'Galary-Swipe sieht nur die Dateien, die du ausgewählt hast.';
 
   @override
   String keptSkipped(int count) {
@@ -658,7 +658,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get permissionDenied =>
-      'Ohne Zugriff auf deine Fotos und Videos kann GalSwipe nichts zum Durchsehen anzeigen.';
+      'Ohne Zugriff auf deine Fotos und Videos kann Galary-Swipe nichts zum Durchsehen anzeigen.';
 
   @override
   String get permissionHeadline => 'Wisch dich durch\ndeine Galerie.';
@@ -766,7 +766,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get trashEmptyMessage =>
-      'Was du mit GalSwipe löschst, wartet hier 30 Tage. So kannst du es dir jederzeit anders überlegen.';
+      'Was du mit Galary-Swipe löschst, wartet hier 30 Tage. So kannst du es dir jederzeit anders überlegen.';
 
   @override
   String get clearSelection => 'Auswahl aufheben';
@@ -867,7 +867,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get reminderSheetIntro =>
-      'GalSwipe meldet sich regelmäßig und zeigt dir alle Fotos, die seit der letzten Runde dazugekommen sind: Kamera, Screenshots, WhatsApp, Downloads.';
+      'Galary-Swipe meldet sich regelmäßig und zeigt dir alle Fotos, die seit der letzten Runde dazugekommen sind: Kamera, Screenshots, WhatsApp, Downloads.';
 
   @override
   String get remindersOn => 'Erinnerungen an';

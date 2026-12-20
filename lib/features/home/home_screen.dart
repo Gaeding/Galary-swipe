@@ -254,7 +254,7 @@ class _TopBar extends StatelessWidget {
         children: [
           const BrandMark(size: 26),
           const SizedBox(width: 10),
-          Text('GalSwipe', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+          Text('Galary-Swipe', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
           const Spacer(),
           IconCircleButton(
             icon: Icons.notifications_none_rounded,
