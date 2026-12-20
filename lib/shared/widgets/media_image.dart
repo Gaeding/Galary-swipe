@@ -6,6 +6,7 @@ import '../../core/motion/motion.dart';
 import '../../core/theme/app_colors.dart';
 import '../../domain/media_item.dart';
 import '../../platform/media_thumbnail.dart';
+import '../../l10n/l10n.dart';
 
 enum MediaFit {
   // cover if the aspect ratios are close, otherwise contain + blurred bg
@@ -207,7 +208,7 @@ class _UnavailablePlaceholder extends StatelessWidget {
               ),
               if (showLabel) ...[
                 const SizedBox(height: 12),
-                Text('Preview unavailable', style: text.titleSmall),
+                Text(context.l10n.previewUnavailable, style: text.titleSmall),
                 const SizedBox(height: 4),
                 Text(
                   item.name,

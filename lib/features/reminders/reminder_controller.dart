@@ -82,6 +82,15 @@ class ReminderController extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
   }
 
+  // the notification is built natively, so it needs to know the app's language
+  void setLanguage(String languageCode) {
+    if (languageCode == _language) return;
+    _language = languageCode;
+    unawaited(_api.setLanguage(languageCode));
+  }
+
+  String? _language;
+
   bool takeOpenRequest() {
     final requested = _openRequested;
     _openRequested = false;

@@ -12,6 +12,7 @@ import '../../../shared/widgets/card_style.dart';
 import '../../../shared/widgets/media_hero.dart';
 import '../../../shared/widgets/media_image.dart';
 import '../../video/video_slot.dart';
+import '../../../l10n/l10n.dart';
 
 // Just the visuals, gestures and the shadow are handled in the deck.
 class MediaCard extends StatelessWidget {
@@ -113,7 +114,7 @@ class _Caption extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  taken == null ? item.name : formatDate(taken),
+                  taken == null ? item.name : formatDate(context.l10n, taken),
                   style: text.titleMedium?.copyWith(fontFamily: AppTheme.displayFamily, fontWeight: FontWeight.w700),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -167,7 +168,7 @@ class _VideoLayer extends StatelessWidget {
         ? const SizedBox.shrink()
         : Semantics(
             button: true,
-            label: 'Open video full screen',
+            label: context.l10n.openVideoFullScreen,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: onExpand,
@@ -287,7 +288,7 @@ class _PlayGlyph extends StatelessWidget {
               if (phase == VideoPhase.error) ...[
                 const SizedBox(height: 10),
                 Text(
-                  "Can't play this video",
+                  context.l10n.cantPlayVideo,
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: Colors.white,
                     shadows: const [Shadow(blurRadius: 8, color: Color(0x99000000))],

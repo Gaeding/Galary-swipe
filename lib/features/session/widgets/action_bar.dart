@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/pressable.dart';
 import '../session_controller.dart';
 import '../swipe/swipe_controller.dart';
+import '../../../l10n/l10n.dart';
 
 class ActionBar extends StatelessWidget {
   const ActionBar({
@@ -69,7 +70,7 @@ class DecisionButton extends StatelessWidget {
     final c = AppColors.of(context);
     final keep = decision == Decision.keep;
     final color = keep ? c.keep : c.delete;
-    final label = keep ? 'Keep' : 'Delete';
+    final label = keep ? context.l10n.keep : context.l10n.delete;
 
     return Pressable(
       onTap: onPressed,
@@ -158,13 +159,13 @@ class _UndoButtonState extends State<UndoButton> with SingleTickerProviderStateM
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     return Tooltip(
-      message: 'Undo',
+      message: context.l10n.undo,
       child: Pressable(
         onTap: widget.onPressed,
         enabled: widget.enabled,
         pressedScale: 0.88,
         haptic: HapticEvent.tap,
-        semanticLabel: 'Undo last decision',
+        semanticLabel: context.l10n.undoLastDecision,
         excludeSemantics: true,
         child: Container(
           width: 54,

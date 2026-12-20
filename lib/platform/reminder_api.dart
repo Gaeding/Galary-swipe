@@ -42,6 +42,15 @@ class ReminderApi {
   Future<bool> requestNotificationPermission() async =>
       await _channel.invokeMethod<bool>('requestNotificationPermission') ?? false;
 
+  // language for the notification texts ("de", "en"), the alarm fires while the app is closed
+  Future<void> setLanguage(String languageCode) async {
+    try {
+      await _channel.invokeMethod<void>('setLanguage', {'language': languageCode});
+    } on MissingPluginException {
+      // tests / other platforms
+    }
+  }
+
   // true once if the app was started from the reminder notification
   Future<bool> takeOpenRequest() async {
     try {

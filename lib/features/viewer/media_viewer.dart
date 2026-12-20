@@ -20,6 +20,7 @@ import '../session/session_controller.dart';
 import '../session/widgets/media_card.dart';
 import '../video/video_slot.dart';
 import 'video_scrubber.dart';
+import '../../l10n/l10n.dart';
 
 // Full screen viewer. Pinch / double tap to zoom, drag down to close.
 class MediaViewer extends StatefulWidget {
@@ -377,7 +378,7 @@ class _Chrome extends StatelessWidget {
                       children: [
                         IconCircleButton(
                           icon: Icons.close_rounded,
-                          label: 'Close',
+                          label: context.l10n.close,
                           background: Colors.black.withValues(alpha: 0.35),
                           foreground: Colors.white,
                           onPressed: onClose,
@@ -388,7 +389,9 @@ class _Chrome extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                taken == null ? item.name : '${formatDate(taken)}  ·  ${formatTime(taken)}',
+                                taken == null
+                                    ? item.name
+                                    : '${formatDate(context.l10n, taken)}  ·  ${formatTime(taken)}',
                                 style: text.titleSmall?.copyWith(color: Colors.white),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -481,7 +484,7 @@ class _ViewerDecision extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     final keep = decision == Decision.keep;
-    final label = keep ? 'Keep' : 'Delete';
+    final label = keep ? context.l10n.keep : context.l10n.delete;
     return Pressable(
       onTap: () => onTap(decision),
       haptic: null,
@@ -515,10 +518,10 @@ class _VideoError extends StatelessWidget {
         children: [
           const Icon(Icons.videocam_off_outlined, color: Colors.white, size: 32),
           const SizedBox(height: 12),
-          Text("This video can't be played", style: text.titleSmall?.copyWith(color: Colors.white)),
+          Text(context.l10n.videoCantBePlayed, style: text.titleSmall?.copyWith(color: Colors.white)),
           const SizedBox(height: 4),
           Text(
-            'The format may not be supported on this device.',
+            context.l10n.formatUnsupported,
             style: text.bodySmall?.copyWith(color: Colors.white.withValues(alpha: 0.7)),
           ),
         ],

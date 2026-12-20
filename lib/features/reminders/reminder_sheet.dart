@@ -6,6 +6,7 @@ import '../../core/haptics/haptics.dart';
 import '../../core/motion/motion.dart';
 import '../../core/theme/app_colors.dart';
 import '../../domain/reminder.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/widgets/app_button.dart';
 import '../../shared/widgets/pressable.dart';
 import '../queue/confirmation_sheet.dart';
@@ -43,10 +44,7 @@ class _ReminderSheetState extends State<ReminderSheet> {
     final picked = await showTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: _hour, minute: _minute),
-      helpText: 'Uhrzeit der Erinnerung',
-      cancelText: 'Abbrechen',
-      builder: (context, child) =>
-          MediaQuery(data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true), child: child!),
+      helpText: context.l10n.reminderTimeHelp,
     );
     if (picked == null || !mounted) return;
     setState(() {
@@ -57,6 +55,7 @@ class _ReminderSheetState extends State<ReminderSheet> {
 
   Future<void> _save() async {
     final deps = AppScope.of(context);
+    final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _saving = true);
     final notificationsOk = await deps.reminders.configure(
@@ -70,8 +69,8 @@ class _ReminderSheetState extends State<ReminderSheet> {
     if (!notificationsOk) {
       messenger.showSnackBar(
         SnackBar(
-          content: const Text('Benachrichtigungen sind blockiert. Erlaube sie, damit die Erinnerung ankommt.'),
-          action: SnackBarAction(label: 'Einstellungen', onPressed: deps.library.openSettings),
+          content: Text(l10n.notificationsBlockedSave),
+          action: SnackBarAction(label: l10n.settings, onPressed: deps.library.openSettings),
         ),
       );
     }
@@ -79,18 +78,15 @@ class _ReminderSheetState extends State<ReminderSheet> {
 
   Future<void> _sendTest() async {
     final deps = AppScope.of(context);
+    final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final ok = await deps.reminders.sendTest();
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(
-            ok
-                ? 'Test-Erinnerung kommt in etwa einer Minute. Du kannst die App schließen.'
-                : 'Benachrichtigungen sind blockiert.',
-          ),
-          action: ok ? null : SnackBarAction(label: 'Einstellungen', onPressed: deps.library.openSettings),
+          content: Text(ok ? l10n.testReminderScheduled : l10n.notificationsBlocked),
+          action: ok ? null : SnackBarAction(label: l10n.settings, onPressed: deps.library.openSettings),
         ),
       );
   }
@@ -99,14 +95,15 @@ class _ReminderSheetState extends State<ReminderSheet> {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
+    final time = formatClock(_hour, _minute);
 
     return SheetFrame(
       children: [
-        Text('Erinnerungen', style: text.headlineSmall, textAlign: TextAlign.center),
+        Text(l10n.reminders, style: text.headlineSmall, textAlign: TextAlign.center),
         const SizedBox(height: 8),
         Text(
-          'GalSwipe meldet sich regelmäßig und zeigt dir alle Fotos, '
-          'die seit der letzten Runde dazugekommen sind: Kamera, Screenshots, WhatsApp, Downloads.',
+          l10n.reminderSheetIntro,
           style: text.bodyMedium?.copyWith(color: c.textSecondary),
           textAlign: TextAlign.center,
         ),
@@ -116,7 +113,7 @@ class _ReminderSheetState extends State<ReminderSheet> {
           child: SwitchListTile(
             value: _enabled,
             onChanged: (value) => setState(() => _enabled = value),
-            title: Text('Erinnerungen an', style: text.titleSmall),
+            title: Text(l10n.remindersOn, style: text.titleSmall),
             activeThumbColor: c.brand,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
           ),
@@ -131,7 +128,7 @@ class _ReminderSheetState extends State<ReminderSheet> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const SizedBox(height: 22),
-                    Text('Wie oft?', style: text.titleSmall),
+                    Text(l10n.howOften, style: text.titleSmall),
                     const SizedBox(height: 10),
                     Wrap(
                       spacing: 8,
@@ -139,14 +136,18 @@ class _ReminderSheetState extends State<ReminderSheet> {
                       children: [
                         for (final preset in ReminderInterval.presets)
                           _Choice(
-                            label: preset.shortLabel,
+                            label: preset.shortLabel(l10n),
                             selected: !_custom && _interval == preset,
                             onTap: () => setState(() {
                               _custom = false;
                               _interval = preset;
                             }),
                           ),
-                        _Choice(label: 'Eigene', selected: _custom, onTap: () => setState(() => _custom = true)),
+                        _Choice(
+                          label: l10n.customInterval,
+                          selected: _custom,
+                          onTap: () => setState(() => _custom = true),
+                        ),
                       ],
                     ),
                     if (_custom) ...[
@@ -154,12 +155,12 @@ class _ReminderSheetState extends State<ReminderSheet> {
                       _DayStepper(days: _customDays, onChanged: (days) => setState(() => _customDays = days)),
                     ],
                     const SizedBox(height: 22),
-                    Text('Um wie viel Uhr?', style: text.titleSmall),
+                    Text(l10n.whatTime, style: text.titleSmall),
                     const SizedBox(height: 10),
                     Pressable(
                       onTap: _pickTime,
                       pressedScale: 0.98,
-                      semanticLabel: 'Uhrzeit ${formatClockDe(_hour, _minute)}, ändern',
+                      semanticLabel: l10n.timeSemantics(time),
                       excludeSemantics: true,
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
@@ -168,17 +169,16 @@ class _ReminderSheetState extends State<ReminderSheet> {
                           children: [
                             Icon(Icons.schedule_rounded, color: c.textSecondary, size: 22),
                             const SizedBox(width: 12),
-                            Text(formatClockDe(_hour, _minute), style: text.titleMedium),
+                            Text(time, style: text.titleMedium),
                             const Spacer(),
-                            Text('Ändern', style: text.labelLarge?.copyWith(color: c.brand)),
+                            Text(l10n.change, style: text.labelLarge?.copyWith(color: c.brand)),
                           ],
                         ),
                       ),
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'Erinnerung ${_selected.label} um ${formatClockDe(_hour, _minute)} Uhr. '
-                      'Gibt es keine neuen Fotos, bleibt es still.',
+                      l10n.reminderSummary(_selected.label(l10n), time),
                       style: text.bodySmall?.copyWith(color: c.textTertiary),
                     ),
                   ],
@@ -187,16 +187,16 @@ class _ReminderSheetState extends State<ReminderSheet> {
         if (kDebugMode) ...[
           const SizedBox(height: 16),
           AppButton(
-            label: 'Test-Erinnerung in 1 Minute',
+            label: l10n.testReminderButton,
             icon: Icons.notifications_active_outlined,
             variant: AppButtonVariant.secondary,
             onPressed: _sendTest,
           ),
         ],
         const SizedBox(height: 24),
-        AppButton(label: 'Speichern', busy: _saving, onPressed: _saving ? null : _save),
+        AppButton(label: l10n.save, busy: _saving, onPressed: _saving ? null : _save),
         const SizedBox(height: 4),
-        AppButton(label: 'Abbrechen', variant: AppButtonVariant.quiet, onPressed: () => Navigator.of(context).pop()),
+        AppButton(label: l10n.cancel, variant: AppButtonVariant.quiet, onPressed: () => Navigator.of(context).pop()),
       ],
     );
   }
@@ -253,19 +253,15 @@ class _DayStepper extends StatelessWidget {
       child: Row(
         children: [
           IconButton(
-            tooltip: 'Ein Tag weniger',
+            tooltip: context.l10n.oneDayLess,
             onPressed: days > 1 ? () => onChanged(days - 1) : null,
             icon: const Icon(Icons.remove_rounded),
           ),
           Expanded(
-            child: Text(
-              days == 1 ? 'jeden Tag' : 'alle $days Tage',
-              textAlign: TextAlign.center,
-              style: text.titleMedium,
-            ),
+            child: Text(context.l10n.everyDays(days), textAlign: TextAlign.center, style: text.titleMedium),
           ),
           IconButton(
-            tooltip: 'Ein Tag mehr',
+            tooltip: context.l10n.oneDayMore,
             onPressed: days < ReminderInterval.maxDays ? () => onChanged(days + 1) : null,
             icon: const Icon(Icons.add_rounded),
           ),

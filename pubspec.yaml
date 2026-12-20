@@ -11,7 +11,10 @@ dependencies:
   confetti: ^0.8.0
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   flutter_animate: ^4.5.2
+  intl: any
   video_player: ^2.11.1
 
 dev_dependencies:
@@ -21,6 +24,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true
 
   assets:
     - assets/fonts/OFL.txt

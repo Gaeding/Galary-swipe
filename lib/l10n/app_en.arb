@@ -1,0 +1,659 @@
+{
+  "@@locale": "en",
+  "cancel": "Cancel",
+  "back": "Back",
+  "tryAgain": "Try again",
+  "keep": "Keep",
+  "delete": "Delete",
+  "undo": "Undo",
+  "pause": "Pause",
+  "play": "Play",
+  "close": "Close",
+  "done": "Done",
+  "save": "Save",
+  "change": "Change",
+  "reset": "Reset",
+  "view": "View",
+  "allow": "Allow",
+  "settings": "Settings",
+  "photo": "Photo",
+  "video": "Video",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "daysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "itemCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@itemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "photoCount": "{count, plural, =1{1 photo} other{{count} photos}}",
+  "@photoCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "videoCount": "{count, plural, =1{1 video} other{{count} videos}}",
+  "@videoCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "newPhotoCount": "{count, plural, =1{1 new photo} other{{count} new photos}}",
+  "@newPhotoCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "modeAll": "All media",
+  "modePhotos": "Photos",
+  "modeVideos": "Videos",
+  "modeScreenshots": "Screenshots",
+  "modeLargeFiles": "Large files",
+  "modeLargeFilesCaption": "Over 25 MB",
+  "modeNewPhotos": "New photos",
+  "appearance": "Appearance",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeSystem": "System",
+  "language": "Language",
+  "languageSystem": "System language",
+  "reminders": "Reminders",
+  "homeLoadFailedTitle": "Couldn't read your library",
+  "homeLoadFailedMessage": "Something went wrong while looking through your photos and videos.",
+  "homeEmptyLimitedTitle": "No media shared yet",
+  "homeEmptyTitle": "No photos or videos yet",
+  "homeEmptyLimitedMessage": "You've given GalSwipe access to selected items only, and none are selected.",
+  "homeEmptyMessage": "Photos and videos you take or save will show up here, ready to review.",
+  "chooseItems": "Choose items",
+  "refresh": "Refresh",
+  "modeAllReviewed": "Everything in {mode} has been reviewed",
+  "@modeAllReviewed": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "pausedSessionTitle": "You have a paused session",
+  "pausedSessionMessage": "You were cleaning {paused}. Starting {mode} will close it (everything you kept stays kept).",
+  "@pausedSessionMessage": {
+    "placeholders": {
+      "paused": {
+        "type": "String"
+      },
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "pausedSessionMessageSelected": "You were cleaning {paused} and selected {items} to delete. Starting {mode} will clear that selection. Nothing gets deleted.",
+  "@pausedSessionMessageSelected": {
+    "placeholders": {
+      "paused": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      },
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "continueMode": "Continue {mode}",
+  "@continueMode": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "startModeInstead": "Start {mode} instead",
+  "@startModeInstead": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "closeSessionTitle": "Close this session?",
+  "closeSessionMessage": "Everything you kept stays kept. Unreviewed items will show up in future sessions.",
+  "closeSessionMessageSelected": "Your selection of {items} will be cleared. Nothing gets deleted.",
+  "@closeSessionMessageSelected": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "closeSession": "Close session",
+  "keepIt": "Keep it",
+  "loadingLibrary": "Gathering your photos...",
+  "greetingLate": "Up late?",
+  "greetingMorning": "Good morning",
+  "greetingAfternoon": "Good afternoon",
+  "greetingEvening": "Good evening",
+  "homeHeadline": "Let's tidy up\nyour gallery.",
+  "quickFilters": "Quick filters",
+  "albums": "Albums",
+  "resetTitle": "Start fresh?",
+  "resetMessage": "Items you've already kept will show up again in future sessions. Nothing is deleted.",
+  "resetHistory": "Reset review history",
+  "limitedAccessNote": "GalSwipe can only see the items you selected.",
+  "keptSkipped": "{count, plural, =1{1 item you already kept is skipped.} other{{count} items you already kept are skipped.}}",
+  "@keptSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "lastSession": "Last session · {day}",
+  "@lastSession": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "lastSessionFreed": "{size} freed from {items}",
+  "@lastSessionFreed": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "lastSessionReviewed": "{items} reviewed",
+  "@lastSessionReviewed": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewedOfTotal": "{reviewed} of {total} reviewed",
+  "@reviewedOfTotal": {
+    "placeholders": {
+      "reviewed": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "itemsSelected": "{items} selected",
+  "@itemsSelected": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "continueCleaningSemantics": "Continue cleaning {mode}. {detail}",
+  "@continueCleaningSemantics": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "continueWhereLeftOff": "Continue where you left off",
+  "discardPausedSession": "Discard paused session",
+  "allMediaReviewed": "All media reviewed",
+  "startSwipingSemantics": "Start swiping. {items} to review, {size}",
+  "@startSwipingSemantics": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "wholeGallery": "Your whole gallery",
+  "allReviewedLower": "all reviewed",
+  "leftToReview": "left to review",
+  "allCaughtUp": "All caught up",
+  "startSwiping": "Start swiping",
+  "noneFound": "None found",
+  "allReviewed": "All reviewed",
+  "albumLeft": "{count} left",
+  "@albumLeft": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "albumSemantics": "{name} album, {detail}",
+  "@albumSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "skippedUnavailable": "{count, plural, =1{Skipped an item that's no longer on your device} other{Skipped {count} items that are no longer on your device}}",
+  "@skippedUnavailable": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "nothingDeleted": "Nothing was deleted. Please try again.",
+  "deleteFailedSome": "{count, plural, =1{1 item couldn't be deleted and stayed in your selection.} other{{count} items couldn't be deleted and stayed in your selection.}}",
+  "@deleteFailedSome": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "freedMovedToTrash": "{size} freed · {items} moved to Trash",
+  "@freedMovedToTrash": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "freedDeleted": "{size} freed · {items} deleted",
+  "@freedDeleted": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteFailed": "Couldn't delete right now. Your selection is still here.",
+  "nothingLeftIn": "There's nothing left to review in {mode}.",
+  "@nothingLeftIn": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "backHome": "Back home",
+  "mediaLoadFailedTitle": "Couldn't load your media",
+  "mediaLoadFailedMessage": "Something went wrong while reading your gallery.",
+  "moveToTrashQuestion": "Move to Trash?",
+  "deletePermanentlyQuestion": "Delete permanently?",
+  "trashKeepsNote": "Android keeps trashed items for 30 days, so you can still restore them from your gallery app.",
+  "noTrashNote": "This version of Android has no trash. Deleted items can't be recovered.",
+  "moveToTrash": "Move to Trash",
+  "deletePermanently": "Delete permanently",
+  "queueEmptyTitle": "Nothing selected yet",
+  "queueEmptyMessage": "Swipe left on anything you want to delete. It will wait here until you confirm.",
+  "backToSwiping": "Back to swiping",
+  "deleteQueue": "Delete queue",
+  "nothingSelected": "Nothing selected",
+  "queueHint": "Tap an item to keep it. Hold to preview.",
+  "nothingToDelete": "Nothing to delete",
+  "moveItemsToTrash": "{count, plural, =1{Move 1 item to Trash} other{Move {count} items to Trash}}",
+  "@moveItemsToTrash": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "deleteItems": "{count, plural, =1{Delete 1 item} other{Delete {count} items}}",
+  "@deleteItems": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "willBeDeleted": "will be deleted",
+  "keptLower": "kept",
+  "doubleTapToKeep": "Double tap to keep",
+  "doubleTapToDelete": "Double tap to delete",
+  "reviewSelection": "Review selection",
+  "keepSwiping": "Keep swiping",
+  "saveForLater": "Save for later",
+  "openRecentlyDeleted": "Open Recently deleted",
+  "yourSelection": "Your selection",
+  "sessionComplete": "Session complete",
+  "selectionPendingMessage": "Nothing has been deleted yet. Review your selection, then free up the space.",
+  "nothingReviewedMessage": "You haven't reviewed anything in this session.",
+  "keptEverythingMessage": "You kept everything you reviewed.",
+  "freed": "freed",
+  "movedToTrashNote": "{count, plural, =1{1 item moved to Trash. It'll be removed for good after 30 days.} other{{count} items moved to Trash. They'll be removed for good after 30 days.}}",
+  "@movedToTrashNote": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "deletedNote": "{count, plural, =1{1 item deleted.} other{{count} items deleted.}}",
+  "@deletedNote": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "statReviewed": "reviewed",
+  "statKept": "kept",
+  "statDeleted": "deleted",
+  "statSelected": "selected",
+  "readyToFreeUp": "Ready to free up",
+  "pauseTitle": "Take a break?",
+  "pauseMessage": "Your progress is saved. Pick up right where you left off from the home screen.",
+  "pauseMessageSelected": "Your progress is saved, including the {items} ({size}) you selected. Nothing is deleted until you confirm.",
+  "@pauseMessageSelected": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "saveAndContinueLater": "Save and continue later",
+  "reviewAndDeleteNow": "Review and delete now",
+  "stampKeep": "KEEP",
+  "stampDelete": "DELETE",
+  "progressSemantics": "{mode}, item {current} of {total}",
+  "@progressSemantics": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteQueueEmptySemantics": "Delete queue, empty",
+  "deleteQueueSemantics": "Delete queue, {items}, {size}",
+  "@deleteQueueSemantics": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "undoLastDecision": "Undo last decision",
+  "loading": "Loading",
+  "deckHint": "Swipe right to keep, left to delete",
+  "viewFullScreen": "View full screen",
+  "nothingToUndo": "Nothing to undo",
+  "releaseToUndo": "Release to undo",
+  "pullToUndo": "Pull to undo",
+  "openVideoFullScreen": "Open video full screen",
+  "cantPlayVideo": "Can't play this video",
+  "videoCantBePlayed": "This video can't be played",
+  "formatUnsupported": "The format may not be supported on this device.",
+  "positionOfDuration": "{position} of {total}",
+  "@positionOfDuration": {
+    "placeholders": {
+      "position": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "previewUnavailable": "Preview unavailable",
+  "openSettings": "Open settings",
+  "permissionDeniedForever": "Access is turned off. In Settings, open Permissions, then Photos and videos, and choose Allow.",
+  "allowAccess": "Allow access",
+  "permissionDenied": "GalSwipe can't show anything to review without access to your photos and videos.",
+  "permissionHeadline": "Swipe through\nyour gallery.",
+  "permissionTagline": "Keep what matters. Clear out what doesn't.",
+  "hintSwipeRight": "Swipe right to keep",
+  "hintSwipeLeft": "Swipe left to delete",
+  "hintPullDown": "Pull down to undo",
+  "privacyNote": "Your media stays on your device. Access is only used to show your photos and videos here, and nothing is deleted until you confirm.",
+  "restoredToGallery": "{count, plural, =1{1 item restored to your gallery} other{{count} items restored to your gallery}}",
+  "@restoredToGallery": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "permanentlyDeleted": "{count, plural, =1{1 item permanently deleted} other{{count} items permanently deleted}}",
+  "@permanentlyDeleted": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "itemsUnchanged": "{count, plural, =1{1 item unchanged} other{{count} items unchanged}}",
+  "@itemsUnchanged": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "nothingChanged": "Nothing changed. Please try again.",
+  "trashActionFailed": "Couldn't do that right now. Please try again.",
+  "deleteForeverQuestion": "Delete forever?",
+  "deleteForeverMessage": "{count, plural, =1{1 item ({size}) will be permanently removed from your phone. This can't be undone.} other{{count} items ({size}) will be permanently removed from your phone. This can't be undone.}}",
+  "@deleteForeverMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteForever": "Delete forever",
+  "noTrashTitle": "No trash on this Android version",
+  "noTrashMessage": "Android 10 and older delete items permanently, so there's nothing to restore here.",
+  "trashLoadFailedTitle": "Couldn't open the trash",
+  "trashLoadFailedMessage": "Something went wrong while reading Android's trash.",
+  "trashEmptyTitle": "Trash is empty",
+  "trashEmptyMessage": "Things you delete with GalSwipe wait here for 30 days, so you can always change your mind.",
+  "clearSelection": "Clear selection",
+  "recentlyDeleted": "Recently deleted",
+  "trashKeptFor30Days": "Kept for 30 days, then removed for good",
+  "trashSummary": "{items}  ·  {size}  ·  kept for 30 days",
+  "@trashSummary": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "systemTrashNote": "This is Android's system trash. Your phone's Gallery app has its own 'Recently deleted' for things deleted there, which is why these don't show up in it.",
+  "daysShort": "{days}d",
+  "@daysShort": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "removedToday": "removed today",
+  "daysLeft": "{count, plural, =1{1 day left} other{{count} days left}}",
+  "@daysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "deleteAll": "Delete all",
+  "deleteSelected": "Delete {count}",
+  "@deleteSelected": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreAll": "Restore all",
+  "restoreSelected": "Restore {count}",
+  "@restoreSelected": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderSince": "Since the last round · {day}",
+  "@reminderSince": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderSettingsTooltip": "Reminder settings",
+  "nextReminder": "Next reminder {time}",
+  "@nextReminder": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewNow": "Review now",
+  "setUpReminders": "Set up reminders",
+  "remindRegularly": "Remind me regularly",
+  "remindRegularlySubtitle": "Review new photos every week or month",
+  "notificationsOff": "Notifications are off",
+  "reminderTimeHelp": "Reminder time",
+  "notificationsBlockedSave": "Notifications are blocked. Allow them so the reminder can reach you.",
+  "testReminderScheduled": "The test reminder arrives in about a minute. You can close the app.",
+  "notificationsBlocked": "Notifications are blocked.",
+  "reminderSheetIntro": "GalSwipe checks in regularly and shows you every photo added since the last round: camera, screenshots, WhatsApp, downloads.",
+  "remindersOn": "Reminders on",
+  "howOften": "How often?",
+  "customInterval": "Custom",
+  "whatTime": "What time?",
+  "timeSemantics": "Time {time}, change",
+  "@timeSemantics": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderSummary": "Reminder {interval} at {time}. If there are no new photos, it stays quiet.",
+  "@reminderSummary": {
+    "placeholders": {
+      "interval": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "testReminderButton": "Test reminder in 1 minute",
+  "oneDayLess": "One day less",
+  "oneDayMore": "One day more",
+  "reminderToday": "today",
+  "reminderTomorrow": "tomorrow",
+  "everyDays": "{count, plural, =1{every day} other{every {count} days}}",
+  "@everyDays": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "everyMonths": "{count, plural, =1{every month} other{every {count} months}}",
+  "@everyMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "oneWeek": "1 week",
+  "dayCount": "{count, plural, =1{1 day} other{{count} days}}",
+  "@dayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "monthCount": "{count, plural, =1{1 month} other{{count} months}}",
+  "@monthCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  }
+}

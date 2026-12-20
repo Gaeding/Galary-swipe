@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart';
 
 import '../core/motion/motion.dart';
 import '../core/theme/app_colors.dart';
@@ -7,6 +9,7 @@ import '../core/theme/app_theme.dart';
 import '../domain/platform_models.dart';
 import '../features/home/home_screen.dart';
 import '../features/permission/permission_screen.dart';
+import '../l10n/app_localizations.dart';
 import 'app_scope.dart';
 
 class GalSwipeApp extends StatelessWidget {
@@ -19,7 +22,7 @@ class GalSwipeApp extends StatelessWidget {
     return AppScope(
       dependencies: dependencies,
       child: ListenableBuilder(
-        listenable: dependencies.theme,
+        listenable: Listenable.merge([dependencies.theme, dependencies.locale]),
         builder: (context, _) => MaterialApp(
           title: 'GalSwipe',
           debugShowCheckedModeBanner: false,
@@ -27,7 +30,22 @@ class GalSwipeApp extends StatelessWidget {
           darkTheme: _dark,
           themeMode: dependencies.theme.mode,
           themeAnimationDuration: Motion.medium,
+          locale: dependencies.locale.language.locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          // English for any phone language the app doesn't have
+          localeResolutionCallback: (locale, supported) =>
+              supported.firstWhere((s) => s.languageCode == locale?.languageCode, orElse: () => const Locale('en')),
           builder: (context, child) {
+            // formatters (numbers, dates) read the default locale
+            final languageCode = Localizations.localeOf(context).languageCode;
+            Intl.defaultLocale = languageCode;
+            dependencies.reminders.setLanguage(languageCode);
             final dark = Theme.of(context).brightness == Brightness.dark;
             return AnnotatedRegion<SystemUiOverlayStyle>(
               value: (dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark).copyWith(

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import 'app/app.dart';
 import 'app/app_scope.dart';
+import 'app/locale_controller.dart';
 import 'app/theme_controller.dart';
 import 'core/haptics/haptics.dart';
 import 'data/media_repository.dart';
@@ -55,6 +56,7 @@ Future<void> main() async {
         haptics: Haptics(),
         library: library,
         theme: ThemeController(reviewStore),
+        locale: LocaleController(reviewStore),
         reminders: reminders,
       ),
     ),

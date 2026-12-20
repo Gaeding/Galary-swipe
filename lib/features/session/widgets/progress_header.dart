@@ -10,6 +10,7 @@ import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/pressable.dart';
 import '../delete_queue.dart';
 import '../session_controller.dart';
+import '../../../l10n/l10n.dart';
 
 class ProgressHeader extends StatelessWidget {
   const ProgressHeader({super.key, required this.session, required this.onPause, required this.onOpenQueue});
@@ -29,6 +30,8 @@ class ProgressHeader extends StatelessWidget {
         final total = session.overallTotal;
         final current = total == 0 ? 0 : (session.overallPosition + 1).clamp(1, total);
         final countStyle = text.titleLarge!.tabular;
+        final l10n = context.l10n;
+        final title = session.mode.title(l10n);
 
         return Column(
           mainAxisSize: MainAxisSize.min,
@@ -42,7 +45,7 @@ class ProgressHeader extends StatelessWidget {
                       alignment: Alignment.centerLeft,
                       child: IconCircleButton(
                         icon: Icons.pause_rounded,
-                        label: 'Pause',
+                        label: l10n.pause,
                         background: c.surface,
                         foreground: c.textPrimary,
                         onPressed: onPause,
@@ -50,7 +53,7 @@ class ProgressHeader extends StatelessWidget {
                     ),
                   ),
                   Semantics(
-                    label: '${session.mode.title}, item $current of $total',
+                    label: l10n.progressSemantics(title, formatCount(current), formatCount(total)),
                     excludeSemantics: true,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -58,7 +61,7 @@ class ProgressHeader extends StatelessWidget {
                         ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 170),
                           child: Text(
-                            session.mode.title,
+                            title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: text.labelMedium?.copyWith(color: c.brand, fontWeight: FontWeight.w600),
@@ -188,7 +191,9 @@ class _QueueChipState extends State<QueueChip> with SingleTickerProviderStateMix
 
     return Pressable(
       onTap: widget.onTap,
-      semanticLabel: empty ? 'Delete queue, empty' : 'Delete queue, ${queue.length} items, ${formatBytes(queue.bytes)}',
+      semanticLabel: empty
+          ? context.l10n.deleteQueueEmptySemantics
+          : context.l10n.deleteQueueSemantics(context.l10n.itemCount(queue.length), formatBytes(queue.bytes)),
       excludeSemantics: true,
       child: AnimatedBuilder(
         animation: _bump,

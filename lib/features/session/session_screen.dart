@@ -27,6 +27,7 @@ import 'widgets/action_bar.dart';
 import 'widgets/edge_glow.dart';
 import 'widgets/pause_sheet.dart';
 import 'widgets/progress_header.dart';
+import '../../l10n/l10n.dart';
 
 class SessionScreen extends StatefulWidget {
   const SessionScreen({super.key, required this.mode, this.resume});
@@ -110,11 +111,7 @@ class _SessionScreenState extends State<SessionScreen> with TickerProviderStateM
     if (_session.skippedUnavailable > _unavailableNoticed) {
       final newlySkipped = _session.skippedUnavailable - _unavailableNoticed;
       _unavailableNoticed = _session.skippedUnavailable;
-      _notify(
-        newlySkipped == 1
-            ? "Skipped an item that's no longer on your device"
-            : 'Skipped $newlySkipped items that are no longer on your device',
-      );
+      _notify(context.l10n.skippedUnavailable(newlySkipped));
     }
     if (_session.isComplete && !_session.isEmpty && !_showSummary) {
       // let the last card fly off first
@@ -212,17 +209,19 @@ class _SessionScreenState extends State<SessionScreen> with TickerProviderStateM
         _session.applyTrashResult(result);
         if (removed == 0) {
           _deps.haptics.play(HapticEvent.reject);
-          _notify('Nothing was deleted. Please try again.');
+          _notify(context.l10n.nothingDeleted);
           return;
         }
         _deps.haptics.play(HapticEvent.success);
         final failed = items.length - removed;
         if (failed > 0) {
-          _notify("${plural(failed, 'item')} couldn't be deleted and stayed in your selection.");
+          _notify(context.l10n.deleteFailedSome(failed));
         } else if (!_showSummary) {
+          final l10n = context.l10n;
+          final size = formatBytes(removedBytes);
+          final count = l10n.itemCount(removed);
           _notify(
-            '${formatBytes(removedBytes)} freed · ${plural(removed, 'item')} '
-            '${_deps.capabilities.supportsTrash ? 'moved to Trash' : 'deleted'}',
+            _deps.capabilities.supportsTrash ? l10n.freedMovedToTrash(size, count) : l10n.freedDeleted(size, count),
             showTrash: _deps.capabilities.supportsTrash,
           );
         }
@@ -231,7 +230,7 @@ class _SessionScreenState extends State<SessionScreen> with TickerProviderStateM
         break;
       case TrashStatus.failed:
         _deps.haptics.play(HapticEvent.reject);
-        _notify("Couldn't delete right now. Your selection is still here.");
+        _notify(context.l10n.deleteFailed);
     }
   }
 
@@ -252,7 +251,10 @@ class _SessionScreenState extends State<SessionScreen> with TickerProviderStateM
           content: Text(message),
           duration: Duration(seconds: showTrash ? 5 : 3),
           action: showTrash
-              ? SnackBarAction(label: 'View', onPressed: () => Navigator.of(context).push(TrashScreen.route()))
+              ? SnackBarAction(
+                  label: context.l10n.view,
+                  onPressed: () => Navigator.of(context).push(TrashScreen.route()),
+                )
               : null,
         ),
       );
@@ -298,9 +300,9 @@ class _SessionScreenState extends State<SessionScreen> with TickerProviderStateM
       return EmptyState(
         key: const ValueKey('empty'),
         icon: Icons.done_all_rounded,
-        title: 'All caught up',
-        message: "There's nothing left to review in ${widget.mode.title}.",
-        actionLabel: 'Back home',
+        title: context.l10n.allCaughtUp,
+        message: context.l10n.nothingLeftIn(widget.mode.title(context.l10n)),
+        actionLabel: context.l10n.backHome,
         onAction: _exit,
       );
     }
@@ -338,9 +340,9 @@ class _SessionScreenState extends State<SessionScreen> with TickerProviderStateM
                       builder: (context, child) => _session.loadFailed && _session.peek(0) == null
                           ? EmptyState(
                               icon: Icons.cloud_off_rounded,
-                              title: "Couldn't load your media",
-                              message: 'Something went wrong while reading your gallery.',
-                              actionLabel: 'Try again',
+                              title: context.l10n.mediaLoadFailedTitle,
+                              message: context.l10n.mediaLoadFailedMessage,
+                              actionLabel: context.l10n.tryAgain,
                               onAction: _session.retryLoading,
                             )
                           : child!,

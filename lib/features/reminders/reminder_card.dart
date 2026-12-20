@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/format/formatters.dart';
 import '../../domain/reminder.dart';
+import '../../l10n/l10n.dart';
 import '../../shared/widgets/app_button.dart';
 import '../../shared/widgets/pressable.dart';
 import '../library/library_controller.dart';
@@ -36,6 +38,7 @@ class ReminderCard extends StatelessWidget {
 
     final c = AppColors.of(context);
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     final remaining = summary.remaining;
     final next = state.nextAt;
 
@@ -51,12 +54,12 @@ class ReminderCard extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  'Seit der letzten Runde · ${formatDayDe(since)}',
+                  l10n.reminderSince(formatDay(since)),
                   style: text.labelMedium?.copyWith(color: c.textSecondary),
                 ),
               ),
               IconButton(
-                tooltip: 'Erinnerungen einstellen',
+                tooltip: l10n.reminderSettingsTooltip,
                 onPressed: onSettings,
                 visualDensity: VisualDensity.compact,
                 icon: Icon(Icons.tune_rounded, color: c.textSecondary, size: 20),
@@ -69,14 +72,14 @@ class ReminderCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  remaining == 0 ? 'Alles durchgesehen' : newPhotosDe(remaining),
+                  remaining == 0 ? l10n.allReviewed : l10n.newPhotoCount(remaining),
                   style: text.headlineSmall?.tabular,
                 ),
                 const SizedBox(height: 4),
                 Text(
                   [
-                    if (next != null) 'Nächste Erinnerung ${formatReminderTimeDe(next)}',
-                    state.interval.label,
+                    if (next != null) l10n.nextReminder(formatReminderTime(l10n, next)),
+                    state.interval.label(l10n),
                   ].join(' · '),
                   style: text.bodySmall?.copyWith(color: c.textTertiary),
                 ),
@@ -86,7 +89,7 @@ class ReminderCard extends StatelessWidget {
                 ],
                 if (remaining > 0) ...[
                   const SizedBox(height: 16),
-                  AppButton(label: 'Jetzt durchsehen', icon: Icons.play_arrow_rounded, onPressed: onStart),
+                  AppButton(label: l10n.reviewNow, icon: Icons.play_arrow_rounded, onPressed: onStart),
                 ],
               ],
             ),
@@ -109,7 +112,7 @@ class _SetupCard extends StatelessWidget {
     return Pressable(
       onTap: onTap,
       pressedScale: 0.98,
-      semanticLabel: 'Erinnerungen einrichten',
+      semanticLabel: context.l10n.setUpReminders,
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.all(16),
@@ -127,12 +130,9 @@ class _SetupCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Regelmäßig erinnern', style: text.titleSmall),
+                  Text(context.l10n.remindRegularly, style: text.titleSmall),
                   const SizedBox(height: 2),
-                  Text(
-                    'Neue Fotos jede Woche oder jeden Monat durchsehen',
-                    style: text.bodySmall?.copyWith(color: c.textSecondary),
-                  ),
+                  Text(context.l10n.remindRegularlySubtitle, style: text.bodySmall?.copyWith(color: c.textSecondary)),
                 ],
               ),
             ),
@@ -160,10 +160,10 @@ class _NotificationsOff extends StatelessWidget {
         children: [
           Icon(Icons.notifications_off_outlined, size: 18, color: c.orange),
           const SizedBox(width: 10),
-          Expanded(child: Text('Benachrichtigungen sind aus', style: text.bodySmall)),
+          Expanded(child: Text(context.l10n.notificationsOff, style: text.bodySmall)),
           TextButton(
             onPressed: () => unawaited(onAllow()),
-            child: Text('Erlauben', style: text.labelLarge?.copyWith(color: c.orange)),
+            child: Text(context.l10n.allow, style: text.labelLarge?.copyWith(color: c.orange)),
           ),
         ],
       ),

@@ -6,6 +6,7 @@ import 'package:video_player/video_player.dart';
 import '../../core/format/formatters.dart';
 import '../../core/motion/motion.dart';
 import '../../core/theme/app_theme.dart';
+import '../../l10n/l10n.dart';
 
 // Seeks are throttled while dragging, otherwise the decoder can't keep up.
 class VideoControls extends StatefulWidget {
@@ -68,7 +69,7 @@ class _VideoControlsState extends State<VideoControls> {
           children: [
             Semantics(
               button: true,
-              label: value.isPlaying ? 'Pause' : 'Play',
+              label: value.isPlaying ? context.l10n.pause : context.l10n.play,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () => value.isPlaying ? _c.pause() : _c.play(),
@@ -96,7 +97,7 @@ class _VideoControlsState extends State<VideoControls> {
                 onStart: _startScrub,
                 onUpdate: _updateScrub,
                 onEnd: _endScrub,
-                semanticValue: '${formatDuration(shown)} of ${formatDuration(total)}',
+                semanticValue: context.l10n.positionOfDuration(formatDuration(shown), formatDuration(total)),
               ),
             ),
             const SizedBox(width: 12),

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts of the reminder notification. German is in values-de. The app's own
+     language setting picks the file, see ReminderManager.localized(). -->
+<resources>
+    <string name="reminder_channel_name">Reminders</string>
+    <string name="reminder_channel_description">Reminds you to review new photos</string>
+    <string name="reminder_title_generic">Time for your photo round</string>
+    <plurals name="reminder_title_new_photos">
+        <item quantity="one">%1$s new photo since %2$s</item>
+        <item quantity="other">%1$s new photos since %2$s</item>
+    </plurals>
+    <string name="reminder_title_test">Test: %1$s</string>
+    <string name="reminder_text">Swipe through and tidy up now?</string>
+</resources>

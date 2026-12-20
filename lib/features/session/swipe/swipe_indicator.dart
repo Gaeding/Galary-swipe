@@ -4,6 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/card_style.dart';
 import 'swipe_controller.dart';
+import '../../../l10n/l10n.dart';
 
 class SwipeIndicatorOverlay extends StatelessWidget {
   const SwipeIndicatorOverlay({super.key, required this.swipe});
@@ -64,7 +65,11 @@ class DecisionBadges extends StatelessWidget {
                 angle: keep ? -0.24 : 0.24,
                 child: Transform.scale(
                   scale: (1.45 - 0.45 * press + (committed ? 0.04 : 0)) * (compact ? 0.48 : 1),
-                  child: _Stamp(label: keep ? 'KEEP' : 'DELETE', color: color, inked: committed),
+                  child: _Stamp(
+                    label: keep ? context.l10n.stampKeep : context.l10n.stampDelete,
+                    color: color,
+                    inked: committed,
+                  ),
                 ),
               ),
             ),

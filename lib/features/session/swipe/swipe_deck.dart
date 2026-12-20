@@ -20,6 +20,7 @@ import '../session_controller.dart';
 import '../widgets/media_card.dart';
 import 'swipe_controller.dart';
 import 'swipe_indicator.dart';
+import '../../../l10n/l10n.dart';
 
 // The card pile. Decided cards turn into a _FlyingCard so the next one can be
 // grabbed while the old one is still leaving.
@@ -216,11 +217,11 @@ class SwipeDeckState extends State<SwipeDeck> with TickerProviderStateMixin {
     }
   }
 
-  String _describe(MediaItem item) {
+  String _describe(AppLocalizations l10n, MediaItem item) {
     final taken = item.takenAt;
     return [
-      item.isVideo ? 'Video' : 'Photo',
-      if (taken != null) formatDate(taken),
+      item.isVideo ? l10n.video : l10n.photo,
+      if (taken != null) formatDate(l10n, taken),
       if (item.duration != null) formatDuration(item.duration!),
       formatBytes(item.sizeBytes),
     ].join(', ');
@@ -285,15 +286,15 @@ class SwipeDeckState extends State<SwipeDeck> with TickerProviderStateMixin {
 
         return Semantics(
           container: true,
-          label: top == null ? 'Loading' : _describe(top),
-          hint: top == null ? null : 'Swipe right to keep, left to delete',
+          label: top == null ? context.l10n.loading : _describe(context.l10n, top),
+          hint: top == null ? null : context.l10n.deckHint,
           customSemanticsActions: top == null
               ? null
               : {
-                  const CustomSemanticsAction(label: 'Keep'): () => swipe(Decision.keep),
-                  const CustomSemanticsAction(label: 'Delete'): () => swipe(Decision.delete),
-                  if (_session.canUndo) const CustomSemanticsAction(label: 'Undo'): undo,
-                  const CustomSemanticsAction(label: 'View full screen'): () => widget.onOpen(top),
+                  CustomSemanticsAction(label: context.l10n.keep): () => swipe(Decision.keep),
+                  CustomSemanticsAction(label: context.l10n.delete): () => swipe(Decision.delete),
+                  if (_session.canUndo) CustomSemanticsAction(label: context.l10n.undo): undo,
+                  CustomSemanticsAction(label: context.l10n.viewFullScreen): () => widget.onOpen(top),
                 },
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
@@ -632,7 +633,8 @@ class _PullToUndoIndicator extends StatelessWidget {
           final p = swipe.pullProgress;
           final armed = swipe.isPullArmed;
           final canUndo = swipe.canUndo;
-          final label = !canUndo ? 'Nothing to undo' : (armed ? 'Release to undo' : 'Pull to undo');
+          final l10n = context.l10n;
+          final label = !canUndo ? l10n.nothingToUndo : (armed ? l10n.releaseToUndo : l10n.pullToUndo);
 
           return AnimatedOpacity(
             opacity: pulling ? math.min(1.0, p * 1.8) : 0,

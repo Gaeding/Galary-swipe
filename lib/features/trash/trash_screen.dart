@@ -16,6 +16,7 @@ import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/pressable.dart';
 import '../queue/confirmation_sheet.dart';
 import 'trash_controller.dart';
+import '../../l10n/l10n.dart';
 
 // Android's system trash, so it also shows things other apps trashed.
 class TrashScreen extends StatefulWidget {
@@ -52,7 +53,7 @@ class _TrashScreenState extends State<TrashScreen> {
     final count = _trash.targets.length;
     final result = await _trash.restore();
     if (!mounted) return;
-    _report(result, count, done: (n) => '${plural(n, 'item')} restored to your gallery');
+    _report(result, count, done: context.l10n.restoredToGallery);
   }
 
   Future<void> _deleteForever() async {
@@ -62,32 +63,31 @@ class _TrashScreenState extends State<TrashScreen> {
     if (!confirmed || !mounted) return;
     final result = await _trash.deleteForever();
     if (!mounted) return;
-    _report(result, targets.length, done: (n) => '${plural(n, 'item')} permanently deleted');
+    _report(result, targets.length, done: context.l10n.permanentlyDeleted);
   }
 
   void _report(TrashResult result, int requested, {required String Function(int) done}) {
     final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    final l10n = context.l10n;
     switch (result.status) {
       case TrashStatus.done:
         final affected = result.removedIds.length;
         if (affected == 0) {
           _deps.haptics.play(HapticEvent.reject);
-          messenger.showSnackBar(const SnackBar(content: Text('Nothing changed. Please try again.')));
+          messenger.showSnackBar(SnackBar(content: Text(l10n.nothingChanged)));
           return;
         }
         _changedLibrary = true;
         _deps.haptics.play(HapticEvent.success);
         final skipped = requested - affected;
         messenger.showSnackBar(
-          SnackBar(
-            content: Text(skipped > 0 ? '${done(affected)} · ${plural(skipped, 'item')} unchanged' : done(affected)),
-          ),
+          SnackBar(content: Text(skipped > 0 ? '${done(affected)} · ${l10n.itemsUnchanged(skipped)}' : done(affected))),
         );
       case TrashStatus.cancelled:
         break;
       case TrashStatus.failed:
         _deps.haptics.play(HapticEvent.reject);
-        messenger.showSnackBar(const SnackBar(content: Text("Couldn't do that right now. Please try again.")));
+        messenger.showSnackBar(SnackBar(content: Text(l10n.trashActionFailed)));
     }
   }
 
@@ -98,6 +98,7 @@ class _TrashScreenState extends State<TrashScreen> {
       builder: (context) {
         final c = AppColors.of(context);
         final text = Theme.of(context).textTheme;
+        final l10n = context.l10n;
         return SheetFrame(
           children: [
             Center(
@@ -109,23 +110,22 @@ class _TrashScreenState extends State<TrashScreen> {
               ),
             ),
             const SizedBox(height: 18),
-            Text('Delete forever?', style: text.headlineSmall, textAlign: TextAlign.center),
+            Text(l10n.deleteForeverQuestion, style: text.headlineSmall, textAlign: TextAlign.center),
             const SizedBox(height: 8),
             Text(
-              '${plural(count, 'item')} (${formatBytes(bytes)}) will be permanently removed from your phone. '
-              "This can't be undone.",
+              l10n.deleteForeverMessage(count, formatBytes(bytes)),
               style: text.bodyMedium?.copyWith(color: c.textSecondary),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
             AppButton(
-              label: 'Delete forever',
+              label: l10n.deleteForever,
               variant: AppButtonVariant.destructive,
               onPressed: () => Navigator.of(context).pop(true),
             ),
             const SizedBox(height: 4),
             AppButton(
-              label: 'Cancel',
+              label: l10n.cancel,
               variant: AppButtonVariant.quiet,
               onPressed: () => Navigator.of(context).pop(false),
             ),
@@ -139,6 +139,7 @@ class _TrashScreenState extends State<TrashScreen> {
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
+    final l10n = context.l10n;
 
     return Scaffold(
       body: SafeArea(
@@ -148,26 +149,26 @@ class _TrashScreenState extends State<TrashScreen> {
           builder: (context, _) {
             final Widget body;
             if (!_deps.capabilities.supportsTrash) {
-              body = const EmptyState(
+              body = EmptyState(
                 icon: Icons.info_outline_rounded,
-                title: 'No trash on this Android version',
-                message: "Android 10 and older delete items permanently, so there's nothing to restore here.",
+                title: l10n.noTrashTitle,
+                message: l10n.noTrashMessage,
               );
             } else if (_trash.state == TrashLoad.loading && _trash.items.isEmpty) {
               body = Center(child: CircularProgressIndicator(strokeWidth: 2.5, color: c.brand));
             } else if (_trash.state == TrashLoad.failed) {
               body = EmptyState(
                 icon: Icons.error_outline_rounded,
-                title: "Couldn't open the trash",
-                message: "Something went wrong while reading Android's trash.",
-                actionLabel: 'Try again',
+                title: l10n.trashLoadFailedTitle,
+                message: l10n.trashLoadFailedMessage,
+                actionLabel: l10n.tryAgain,
                 onAction: _trash.load,
               );
             } else if (_trash.items.isEmpty) {
-              body = const EmptyState(
+              body = EmptyState(
                 icon: Icons.delete_outline_rounded,
-                title: 'Trash is empty',
-                message: 'Things you delete with GalSwipe wait here for 30 days, so you can always change your mind.',
+                title: l10n.trashEmptyTitle,
+                message: l10n.trashEmptyMessage,
               );
             } else {
               body = _TrashGrid(trash: _trash);
@@ -208,12 +209,17 @@ class _Header extends StatelessWidget {
         children: [
           Row(
             children: [
-              IconCircleButton(icon: Icons.arrow_back_rounded, label: 'Back', filled: false, onPressed: onBack),
+              IconCircleButton(
+                icon: Icons.arrow_back_rounded,
+                label: context.l10n.back,
+                filled: false,
+                onPressed: onBack,
+              ),
               const Spacer(),
               if (trash.hasSelection)
                 TextButton(
                   onPressed: trash.clearSelection,
-                  child: Text('Clear selection', style: text.labelLarge?.copyWith(color: c.brand)),
+                  child: Text(context.l10n.clearSelection, style: text.labelLarge?.copyWith(color: c.brand)),
                 ),
             ],
           ),
@@ -222,12 +228,12 @@ class _Header extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Recently deleted', style: text.headlineMedium),
+                Text(context.l10n.recentlyDeleted, style: text.headlineMedium),
                 const SizedBox(height: 4),
                 Text(
                   count == 0
-                      ? 'Kept for 30 days, then removed for good'
-                      : '${plural(count, 'item')}  ·  ${formatBytes(trash.totalBytes)}  ·  kept for 30 days',
+                      ? context.l10n.trashKeptFor30Days
+                      : context.l10n.trashSummary(context.l10n.itemCount(count), formatBytes(trash.totalBytes)),
                   style: text.bodyMedium?.tabular.copyWith(color: c.textSecondary),
                 ),
               ],
@@ -265,11 +271,7 @@ class _TrashGrid extends StatelessWidget {
                   Icon(Icons.info_outline_rounded, color: c.blue, size: 20),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
-                      "This is Android's system trash. Your phone's Gallery app has its own 'Recently deleted' "
-                      "for things deleted there, which is why these don't show up in it.",
-                      style: text.bodySmall?.copyWith(color: c.textPrimary),
-                    ),
+                    child: Text(context.l10n.systemTrashNote, style: text.bodySmall?.copyWith(color: c.textPrimary)),
                   ),
                 ],
               ),
@@ -319,13 +321,14 @@ class _TrashTile extends StatelessWidget {
     final item = entry.item;
     final side = MediaThumbnail.gridSide(context);
     final urgent = daysLeft <= 3;
-    final label = daysLeft == 0 ? 'Today' : '${daysLeft}d';
+    final l10n = context.l10n;
+    final label = daysLeft == 0 ? l10n.today : l10n.daysShort(formatCount(daysLeft));
 
     return Semantics(
       selected: selected,
       label:
-          '${item.isVideo ? 'Video' : 'Photo'}, ${formatBytes(item.sizeBytes)}, '
-          '${daysLeft == 0 ? 'removed today' : '$daysLeft days left'}',
+          '${item.isVideo ? l10n.video : l10n.photo}, ${formatBytes(item.sizeBytes)}, '
+          '${daysLeft == 0 ? l10n.removedToday : l10n.daysLeft(daysLeft)}',
       excludeSemantics: true,
       child: Pressable(
         onTap: onTap,
@@ -415,7 +418,7 @@ class _ActionBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
     final selected = trash.selectedCount;
-    final scope = selected == 0 ? 'all' : formatCount(selected);
+    final l10n = context.l10n;
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -430,7 +433,7 @@ class _ActionBar extends StatelessWidget {
             children: [
               Expanded(
                 child: AppButton(
-                  label: 'Delete $scope',
+                  label: selected == 0 ? l10n.deleteAll : l10n.deleteSelected(formatCount(selected)),
                   variant: AppButtonVariant.secondary,
                   icon: Icons.delete_forever_rounded,
                   onPressed: trash.busy ? null : onDelete,
@@ -439,7 +442,7 @@ class _ActionBar extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: AppButton(
-                  label: 'Restore $scope',
+                  label: selected == 0 ? l10n.restoreAll : l10n.restoreSelected(formatCount(selected)),
                   icon: Icons.restore_rounded,
                   busy: trash.busy,
                   onPressed: onRestore,
@@ -460,7 +463,7 @@ class TrashShortcut extends StatelessWidget {
   Widget build(BuildContext context) {
     return IconCircleButton(
       icon: Icons.restore_from_trash_rounded,
-      label: 'Recently deleted',
+      label: context.l10n.recentlyDeleted,
       background: AppColors.of(context).surface,
       onPressed: () => Navigator.of(context).push(TrashScreen.route()),
     );

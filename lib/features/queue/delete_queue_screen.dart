@@ -13,6 +13,7 @@ import '../../shared/widgets/media_image.dart';
 import '../../shared/widgets/pressable.dart';
 import '../session/session_controller.dart';
 import '../viewer/media_viewer.dart';
+import '../../l10n/l10n.dart';
 
 // Pops with true if the user wants to delete, the session screen does the rest.
 class DeleteQueueScreen extends StatefulWidget {
@@ -55,6 +56,7 @@ class _DeleteQueueScreenState extends State<DeleteQueueScreen> {
     final bytes = selected.fold<int>(0, (sum, i) => sum + i.sizeBytes);
     final videos = selected.where((i) => i.isVideo).length;
     final photos = selected.length - videos;
+    final l10n = context.l10n;
 
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
@@ -70,9 +72,9 @@ class _DeleteQueueScreenState extends State<DeleteQueueScreen> {
                     Expanded(
                       child: EmptyState(
                         icon: Icons.delete_outline_rounded,
-                        title: 'Nothing selected yet',
-                        message: 'Swipe left on anything you want to delete. It will wait here until you confirm.',
-                        actionLabel: 'Back to swiping',
+                        title: l10n.queueEmptyTitle,
+                        message: l10n.queueEmptyMessage,
+                        actionLabel: l10n.backToSwiping,
                         onAction: () => Navigator.of(context).pop(false),
                       ),
                     ),
@@ -87,24 +89,24 @@ class _DeleteQueueScreenState extends State<DeleteQueueScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Delete queue', style: text.headlineMedium),
+                            Text(l10n.deleteQueue, style: text.headlineMedium),
                             const SizedBox(height: 8),
                             AnimatedSwitcher(
                               duration: Motion.short,
                               child: Text(
                                 selected.isEmpty
-                                    ? 'Nothing selected'
+                                    ? l10n.nothingSelected
                                     : [
                                         formatBytes(bytes),
-                                        if (photos > 0) plural(photos, 'photo'),
-                                        if (videos > 0) plural(videos, 'video'),
+                                        if (photos > 0) l10n.photoCount(photos),
+                                        if (videos > 0) l10n.videoCount(videos),
                                       ].join('  ·  '),
                                 key: ValueKey('$bytes-$photos-$videos'),
                                 style: text.bodyLarge?.tabular.copyWith(color: c.textSecondary),
                               ),
                             ),
                             const SizedBox(height: 4),
-                            Text('Tap an item to keep it. Hold to preview.', style: text.bodySmall),
+                            Text(l10n.queueHint, style: text.bodySmall),
                           ],
                         ),
                       ),
@@ -146,8 +148,10 @@ class _DeleteQueueScreenState extends State<DeleteQueueScreen> {
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
                     child: AppButton(
                       label: selected.isEmpty
-                          ? 'Nothing to delete'
-                          : '${widget.supportsTrash ? 'Move' : 'Delete'} ${plural(selected.length, 'item')}${widget.supportsTrash ? ' to Trash' : ''}',
+                          ? l10n.nothingToDelete
+                          : widget.supportsTrash
+                          ? l10n.moveItemsToTrash(selected.length)
+                          : l10n.deleteItems(selected.length),
                       variant: AppButtonVariant.destructive,
                       onPressed: selected.isEmpty ? null : () => Navigator.of(context).pop(true),
                     ),
@@ -170,7 +174,12 @@ class _TopBar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
       child: Align(
         alignment: Alignment.centerLeft,
-        child: IconCircleButton(icon: Icons.arrow_back_rounded, label: 'Back', filled: false, onPressed: onBack),
+        child: IconCircleButton(
+          icon: Icons.arrow_back_rounded,
+          label: context.l10n.back,
+          filled: false,
+          onPressed: onBack,
+        ),
       ),
     );
   }
@@ -189,13 +198,14 @@ class _QueueTile extends StatelessWidget {
     final c = AppColors.of(context);
     final text = Theme.of(context).textTheme;
     final side = MediaThumbnail.gridSide(context);
+    final l10n = context.l10n;
 
     return Semantics(
       selected: selected,
       label:
-          '${item.isVideo ? 'Video' : 'Photo'}, ${formatBytes(item.sizeBytes)}, '
-          '${selected ? 'will be deleted' : 'kept'}',
-      hint: selected ? 'Double tap to keep' : 'Double tap to delete',
+          '${item.isVideo ? l10n.video : l10n.photo}, ${formatBytes(item.sizeBytes)}, '
+          '${selected ? l10n.willBeDeleted : l10n.keptLower}',
+      hint: selected ? l10n.doubleTapToKeep : l10n.doubleTapToDelete,
       excludeSemantics: true,
       child: Pressable(
         onTap: onTap,
@@ -218,7 +228,7 @@ class _QueueTile extends StatelessWidget {
                   child: ColoredBox(
                     color: c.background.withValues(alpha: 0.62),
                     child: Center(
-                      child: Text('Keep', style: text.labelLarge?.copyWith(color: c.textPrimary)),
+                      child: Text(l10n.keep, style: text.labelLarge?.copyWith(color: c.textPrimary)),
                     ),
                   ),
                 ),

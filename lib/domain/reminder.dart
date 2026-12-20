@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../l10n/app_localizations.dart';
+
 enum ReminderUnit {
   days,
   months;
@@ -29,21 +31,17 @@ class ReminderInterval {
 
   bool get isPreset => presets.contains(this);
 
-  // "alle 7 Tage", "jeden Monat", "alle 3 Monate"
-  String get label => switch (unit) {
-    ReminderUnit.days when count == 1 => 'jeden Tag',
-    ReminderUnit.days => 'alle $count Tage',
-    ReminderUnit.months when count == 1 => 'jeden Monat',
-    ReminderUnit.months => 'alle $count Monate',
+  // "every 7 days", "alle 3 Monate"
+  String label(AppLocalizations l10n) => switch (unit) {
+    ReminderUnit.days => l10n.everyDays(count),
+    ReminderUnit.months => l10n.everyMonths(count),
   };
 
   // for the preset chips
-  String get shortLabel => switch (unit) {
-    ReminderUnit.days when count == 7 => '1 Woche',
-    ReminderUnit.days when count == 1 => '1 Tag',
-    ReminderUnit.days => '$count Tage',
-    ReminderUnit.months when count == 1 => '1 Monat',
-    ReminderUnit.months => '$count Monate',
+  String shortLabel(AppLocalizations l10n) => switch (unit) {
+    ReminderUnit.days when count == 7 => l10n.oneWeek,
+    ReminderUnit.days => l10n.dayCount(count),
+    ReminderUnit.months => l10n.monthCount(count),
   };
 
   @override

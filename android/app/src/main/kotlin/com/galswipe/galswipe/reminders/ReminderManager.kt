@@ -9,6 +9,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.content.res.Configuration
 import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.MediaStore
@@ -18,6 +19,8 @@ import com.galswipe.galswipe.R
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import android.text.format.DateFormat
+import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -49,6 +52,7 @@ class ReminderManager(context: Context) {
         private const val KEY_SINCE = "sinceMillis"
         private const val KEY_LAST_FIRED = "lastFiredMillis"
         private const val KEY_NEXT = "nextAtMillis"
+        private const val KEY_LANGUAGE = "language"
 
         // must match ReviewStore._keptFileName in lib/data/review_store.dart
         private const val KEPT_FILE = "kept_ids.bin"
@@ -69,6 +73,20 @@ class ReminderManager(context: Context) {
         "nextAtMillis" to if (enabled) prefs.getLong(KEY_NEXT, 0L) else 0L,
         "notificationsAllowed" to notificationsAllowed(),
     )
+
+    // The app's language ("de", "en"), so the notification matches the app even when
+    // it differs from the phone's language. Empty = phone language.
+    fun setLanguage(language: String) {
+        prefs.edit().putString(KEY_LANGUAGE, language).apply()
+    }
+
+    private fun localized(): Context {
+        val language = prefs.getString(KEY_LANGUAGE, null)
+        if (language.isNullOrEmpty()) return app
+        val config = Configuration(app.resources.configuration)
+        config.setLocale(Locale.forLanguageTag(language))
+        return app.createConfigurationContext(config)
+    }
 
     // The first time reminders get switched on, the round starts counting from now.
     fun configure(enabled: Boolean, unit: String, count: Int, hour: Int, minute: Int) {
@@ -217,18 +235,30 @@ class ReminderManager(context: Context) {
     private fun showNotification(count: Int, sinceMillis: Long, test: Boolean = false) {
         if (!notificationsAllowed()) return
         val manager = app.getSystemService(NotificationManager::class.java) ?: return
+        val res = localized().resources
+        val locale = res.configuration.locales[0]
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "Erinnerungen", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "Erinnert daran, neue Fotos durchzusehen"
+            NotificationChannel(
+                CHANNEL_ID,
+                res.getString(R.string.reminder_channel_name),
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ).apply {
+                description = res.getString(R.string.reminder_channel_description)
             }
         )
 
-        val day = SimpleDateFormat("d. MMMM", Locale.GERMAN).format(Date(sinceMillis))
+        // "13. Dezember" / "December 13"
+        val day = SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "dMMMM"), locale)
+            .format(Date(sinceMillis))
         val title = when (count) {
-            -1 -> "Zeit für deine Foto-Runde"
-            1 -> "1 neues Foto seit $day"
-            else -> "$count neue Fotos seit $day"
-        }.let { if (test) "Test: $it" else it }
+            -1 -> res.getString(R.string.reminder_title_generic)
+            else -> res.getQuantityString(
+                R.plurals.reminder_title_new_photos,
+                count,
+                NumberFormat.getIntegerInstance(locale).format(count),
+                day,
+            )
+        }.let { if (test) res.getString(R.string.reminder_title_test, it) else it }
         val open = Intent(app, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             .putExtra(EXTRA_OPEN_ROUND, true)
@@ -242,7 +272,7 @@ class ReminderManager(context: Context) {
         val notification = Notification.Builder(app, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
-            .setContentText("Jetzt durchwischen und aufräumen?")
+            .setContentText(res.getString(R.string.reminder_text))
             .setContentIntent(contentIntent)
             .setAutoCancel(true)
             .setCategory(Notification.CATEGORY_REMINDER)
