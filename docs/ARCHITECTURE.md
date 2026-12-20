@@ -1,4 +1,4 @@
-# How GalSwipe works
+# How Galary-Swipe works
 
 Notes on how the app is put together and why. You don't need any of this to
 run it, the [README](../README.md) covers that.
@@ -134,5 +134,5 @@ it.
 - Only one paused session at a time. If you start a different one it asks
   before throwing away the old selection.
 - Nothing to do with Google Photos. Google doesn't let other apps delete from
-  it, so GalSwipe only frees space on the phone and backed up copies stay in
+  it, so Galary-Swipe only frees space on the phone and backed up copies stay in
   the cloud.
